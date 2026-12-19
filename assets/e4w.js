@@ -331,7 +331,7 @@
       `<span class="caret" aria-hidden="true"></span></button>` +
       `<ul class="dropdown" id="menu-${c.id}" hidden>${places(c).map(link).join("")}</ul></li>`).join("");
     const phone = `<button type="button" class="phone-btn" aria-expanded="false" aria-controls="menu-phone">Places` +
-      (here ? `:<span class="phone-here">${E.esc(here.name)}</span>` : "") + `<span class="caret" aria-hidden="true"></span></button>` +
+      (here ? `: <span class="phone-here">${E.esc(here.name)}</span>` : "") + `<span class="caret" aria-hidden="true"></span></button>` +
       `<div class="phone-list" id="menu-phone" hidden>` + E.COUNTRIES.map((c) =>
         `<p class="phone-country" id="phone-${c.id}">${E.esc(c.name)}</p><ul aria-labelledby="phone-${c.id}">` +
         places(c).map(link).join("") + `</ul>`).join("") + `</div>`;
