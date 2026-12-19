@@ -1,0 +1,124 @@
+{
+ "place": "brazil",
+ "name": "Brazil",
+ "area": "Brazil (inside its outline from Natural Earth, simplified to about 1 km)",
+ "area_shape": {
+  "outline": "data/geo/brazil.geojson"
+ },
+ "pulled": "2026-12-19 11:11 UTC",
+ "reports_before": "2026-12-20",
+ "source": "Mosquito Alert (https://www.mosquitoalert.com)",
+ "rule": "Reports published by Mosquito Alert whose final identification is by its experts, or by its AI with high confidence; positions rounded to three decimals of a degree (about 100 m).",
+ "reports": 10,
+ "by_species": {
+  "aegypti": 7,
+  "albopictus": 3
+ },
+ "by_source": {
+  "expert": 10,
+  "ai": 0
+ },
+ "first_day": "2019-04-05",
+ "last_day": "2026-08-25",
+ "by_year": {
+  "2019": {
+   "aegypti": 0,
+   "albopictus": 1
+  },
+  "2020": {
+   "aegypti": 0,
+   "albopictus": 1
+  },
+  "2023": {
+   "aegypti": 1,
+   "albopictus": 0
+  },
+  "2024": {
+   "aegypti": 6,
+   "albopictus": 0
+  },
+  "2026": {
+   "aegypti": 0,
+   "albopictus": 1
+  }
+ },
+ "columns": [
+  "date",
+  "lon",
+  "lat",
+  "species",
+  "source"
+ ],
+ "rows": [
+  [
+   "2019-04-05",
+   -43.954,
+   -19.949,
+   "albopictus",
+   "expert"
+  ],
+  [
+   "2020-12-01",
+   -47.095,
+   -22.924,
+   "albopictus",
+   "expert"
+  ],
+  [
+   "2023-01-24",
+   -44.258,
+   -15.366,
+   "aegypti",
+   "expert"
+  ],
+  [
+   "2024-01-22",
+   -43.332,
+   -21.776,
+   "aegypti",
+   "expert"
+  ],
+  [
+   "2024-02-11",
+   -47.057,
+   -22.852,
+   "aegypti",
+   "expert"
+  ],
+  [
+   "2024-04-01",
+   -46.618,
+   -23.602,
+   "aegypti",
+   "expert"
+  ],
+  [
+   "2024-04-01",
+   -46.612,
+   -23.602,
+   "aegypti",
+   "expert"
+  ],
+  [
+   "2024-05-03",
+   -53.455,
+   -33.694,
+   "aegypti",
+   "expert"
+  ],
+  [
+   "2024-05-09",
+   -53.458,
+   -33.697,
+   "aegypti",
+   "expert"
+  ],
+  [
+   "2026-08-25",
+   -44.214,
+   -2.498,
+   "albopictus",
+   "expert"
+  ]
+ ]
+}
