@@ -40,10 +40,12 @@ data/geo/brazil.geojson    Brazil's outline, from Natural Earth (public domain),
 ## The Mosquito Alert reports
 
 **Jamaica and Kingston.** The two pages read every Mosquito Alert report from Jamaica that the Jamaica portal counts
-(adult mosquitoes, bites and breeding sites, identified or not) from a file published with the portal's data
-(`E.FEEDS` in `assets/e4w.js`); its positions are rounded to two decimals of a degree (about 1 km). Kingston's page
-keeps the reports within 25 km of the city centre. Nothing is kept here. To try the pages on your own computer with
-another file of the same form, add `?feed=<address of the file>` to the page's address (the public site ignores it).
+(adult mosquitoes, bites and breeding sites, identified or not) from a file published with the portal's data,
+`data/reports_ma.csv` (set in `E.FEEDS` in `assets/e4w.js`): each report's day, its position rounded to two decimals
+of a degree (about 1 km), its type, whether it has been validated and, for an adult, its species and who identified
+it. `reports_ma.json`, beside it, gives the day the reports were read. Kingston's page keeps the reports within 25 km
+of the city centre. Nothing is kept here. To try the pages on your own computer with another file of the same form,
+add `?feed=<address of the file>` to the page's address (the public site ignores it).
 
 **Brazil, Rio de Janeiro and São Paulo.** `data/reports/<place>.json` holds the Mosquito Alert reports of *Aedes
 aegypti* and *Aedes albopictus* in Brazil and within 40 km of the centres of Rio de Janeiro and São Paulo. Kept are the

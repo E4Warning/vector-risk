@@ -237,16 +237,18 @@
       `<p class="note" id="feed-source"></p></section>`;
   }
   function feedForPlace() {
-    E.loadFeed(p.feed).then((rows) => {
+    Promise.all([E.loadFeed(p.feed), E.loadFeedInfo(p.feed)]).then(([rows, info]) => {
       feedStats($("feed-stats"), rows);
       feedMap("map-feed", rows, { bounds: p.bounds });
-      $("feed-source").innerHTML = feedSource(p);
+      $("feed-source").innerHTML = feedSource(p, info);
     }).catch((err) => { $("map-feed").hidden = true; E.fail($("feed-stats"), err, "The reports could not be read just now"); });
   }
-  function feedSource(home) {
+  function feedSource(home, info) {
+    const read = info && /^\d{4}-\d{2}-\d{2}/.test(String(info.pulled || "")) ? E.day(info.pulled.slice(0, 10)) : null;
     return `Source: <a href="https://www.mosquitoalert.com">Mosquito Alert</a>, through the data of the ` +
       `<a href="${home.portal}">${E.esc(home.name)} portal</a>. Every report counted, identified or not; positions ` +
-      `rounded to two decimals of a degree (about 1 km). Each report is shown on the day it was made.`;
+      `rounded to two decimals of a degree (about 1 km). Each report is shown on the day it was made.` +
+      (read ? ` Read from Mosquito Alert on ${E.fmtDay(read)}.` : "");
   }
   function feedStats(el, rows) {
     const n = E.countTypes(rows);
@@ -301,13 +303,13 @@
       `<div class="stats" id="stats"><div>Loading…</div></div>` +
       `<div id="map-reports" class="map" role="region" aria-label="Map of the Mosquito Alert reports"></div>` +
       `<p class="sub">The area: ${E.esc(p.area)}.</p><p id="context"></p>` + takingPart() + `<p class="note" id="source"></p>`;
-    E.loadFeed(p.feed).then((all) => {
+    Promise.all([E.loadFeed(p.feed), E.loadFeedInfo(p.feed)]).then(([all, info]) => {
       const rows = all.filter((r) => E.inCircle(r, p.circle));
       feedStats($("stats"), rows);
       feedMap("map-reports", rows, { circle: p.circle });
       $("context").innerHTML = `In all of <a href="${E.href(home)}">${E.esc(home.name)}</a>: ` +
         `${all.length ? E.fmtInt(all.length) : "no"} report${all.length === 1 ? "" : "s"} so far.`;
-      $("source").innerHTML = feedSource(home);
+      $("source").innerHTML = feedSource(home, info);
     }).catch((err) => { $("map-reports").hidden = true; E.fail($("stats"), err, "The reports could not be read just now"); });
   }
 

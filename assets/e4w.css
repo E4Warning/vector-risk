@@ -104,12 +104,8 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .home-maps figure { margin: 0; }
 .home-maps figcaption { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); margin-bottom: 0.3rem; }
 .home-map { height: 330px; }
-.map-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-size: 0.85rem; color: var(--ink-2); margin: 0.4rem 0 0; }
-.map-key span { display: inline-flex; align-items: center; gap: 0.4rem; }
-.map-key i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid; }
 @media (max-width: 760px) { .home-maps { grid-template-columns: 1fr; } .home-map { height: 280px; } }
 .group-title { font-size: 1.1rem; margin: 1.8rem 0 0.2rem; display: flex; align-items: center; gap: 0.6rem; }
-.group-sub { margin: 0 0 0.6rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: 0.9rem; }
 .card { border: 1px solid var(--rule); border-radius: 8px; padding: 0.85rem 1rem 0.8rem; display: flex; flex-direction: column;
   gap: 0.2rem; background: var(--surface); }

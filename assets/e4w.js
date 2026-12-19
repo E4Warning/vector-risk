@@ -224,10 +224,11 @@
     return `${E.fmtInt(r.reports)} report${r.reports === 1 ? "" : "s"}: ${parts.join(", ")}`;
   };
 
-  // ---- Mosquito Alert reports published with a portal's data (Jamaica's): every report counted, identified or not
-  // (adult mosquitoes, bites and breeding sites), each with its day, its position to two decimals of a degree (about
-  // 1 km), its type, the identification of an adult when there is one, and whether it has been validated. ----
-  E.FEEDS = { jamaica: LABS + "jamaica-nowcast-data/data/reports.csv" };
+  // ---- Mosquito Alert reports published with a portal's data (Jamaica's, data/reports_ma.csv): every report counted,
+  // identified or not (adult mosquitoes, bites and breeding sites), each with its day, its position to two decimals of
+  // a degree (about 1 km), its type, whether it has been validated, and for an adult its species and who identified
+  // it. Beside it, reports_ma.json says when the reports were read. ----
+  E.FEEDS = { jamaica: LABS + "jamaica-nowcast-data/data/reports_ma.csv" };
   // A preview on this computer can read another file in its place: ?feed=<address> (ignored on the public site).
   const feedOverride = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? new URLSearchParams(location.search).get("feed") : null;
   E.feedUrl = (id) => feedOverride || E.FEEDS[id];
@@ -236,15 +237,14 @@
     bite: { label: "Bites", one: "Bite", color: "#c2185b", shape: "triangle" },
     site: { label: "Breeding sites", one: "Breeding site", color: "#1f7a3a", shape: "square" },
   };
-  const TYPE_OF = { adult: "adult", bite: "bite", site: "site", breeding_site: "site", "breeding site": "site" };
-  const yes = (v) => v === true || v === 1 || /^(true|yes|1)$/i.test(String(v));
-  function feedRows(data) {
-    let rows = data;
-    if (data && Array.isArray(data.rows) && Array.isArray(data.columns))
-      rows = data.rows.map((x) => Object.fromEntries(data.columns.map((c, i) => [c, x[i]])));
-    else if (data && Array.isArray(data.reports)) rows = data.reports;
-    return (Array.isArray(rows) ? rows : []).map((r) => ({
-      date: E.day(r.date), lon: +r.lon, lat: +r.lat, type: TYPE_OF[String(r.type || "").toLowerCase()] || null,
+  const yes = (v) => v === true || /^true$/i.test(String(v));
+  const has = (o, k) => k != null && Object.prototype.hasOwnProperty.call(o, k);
+  function feedRows(rows) {
+    // an older file of identified adults only (no types) is not this one: better to say it cannot be read than to
+    // show it as every report
+    if (!(rows.columns || []).includes("type")) throw new Error("the reports file has no types");
+    return rows.map((r) => ({
+      date: E.day(r.date), lon: +r.lon, lat: +r.lat, type: has(E.TYPES, r.type) ? r.type : null,
       species: r.species || null, source: r.source || null, validated: yes(r.validated),
     })).filter((r) => r.type && r.date && !isNaN(r.date) && isFinite(r.lon) && isFinite(r.lat))
       .sort((a, b) => a.date - b.date);
@@ -252,8 +252,10 @@
   const feeds = {};                                             // read once per page (the home page has two cards on it)
   E.loadFeed = function (id) {
     const url = E.feedUrl(id);
-    return feeds[url] || (feeds[url] = (/\.json($|\?)/.test(url) ? E.getJSON(url) : E.getCSV(url)).then(feedRows));
+    return feeds[url] || (feeds[url] = E.getCSV(url).then(feedRows));
   };
+  // The description beside the file (when the reports were read); null when it cannot be read.
+  E.loadFeedInfo = (id) => E.getJSON(E.feedUrl(id).replace(/\.csv(\?|$)/, ".json$1")).catch((e) => { console.warn(e); return null; });
   E.km = function (lat1, lon1, lat2, lon2) {
     const rad = Math.PI / 180, dp = (lat2 - lat1) * rad, dl = (lon2 - lon1) * rad;
     const a = Math.sin(dp / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dl / 2) ** 2;
@@ -267,13 +269,15 @@
       .map((t) => `${E.fmtInt(n[t])} ${(n[t] === 1 ? E.TYPES[t].one : E.TYPES[t].label).toLowerCase()}`);
     return `${E.fmtInt(rows.length)} report${rows.length === 1 ? "" : "s"}: ${parts.join(", ")}`;
   };
-  // What an adult mosquito has been identified as (nothing for a bite or a breeding site); html: the species in italics,
-  // and escaped.
+  // What an adult mosquito has been identified as (nothing for a bite or a breeding site); html: names in italics,
+  // escaped. The species are those of the reports file.
+  E.TAXA = { albopictus: "Aedes albopictus", aegypti: "Aedes aegypti", japonicus: "Aedes japonicus",
+             koreicus: "Aedes koreicus", culex: "Culex" };
   E.identification = function (r, html) {
     if (r.type !== "adult") return "";
-    const name = r.species ? (E.SPECIES[r.species] ? E.SPECIES[r.species].name : String(r.species)) : null;
-    if (!name) return "Not yet identified";
-    const sp = html ? `<em>${E.esc(name)}</em>` : name;
+    if (!r.species) return "Not yet identified";
+    const name = has(E.TAXA, r.species) ? E.TAXA[r.species] : r.species === "other" ? null : String(r.species);
+    const sp = name ? (html ? `<em>${E.esc(name)}</em>` : name) : "Another species";
     if (!r.validated) return sp + " (not yet confirmed)";
     const by = r.source === "expert" ? "Mosquito Alert's experts" : r.source === "ai" ? "Mosquito Alert's AI" : null;
     return by ? `${sp}, identified by ${by}` : sp;
