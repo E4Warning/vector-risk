@@ -243,12 +243,16 @@
       $("feed-source").innerHTML = feedSource(p, info);
     }).catch((err) => { $("map-feed").hidden = true; E.fail($("feed-stats"), err, "The reports could not be read just now"); });
   }
+  // The positions' precision is the file's own (reports_ma.json, "digits"); without it, nothing is said about it.
+  const PRECISION = { 2: "two decimals of a degree (about 1 km)", 3: "three decimals of a degree (about 100 m)",
+                      4: "four decimals of a degree (about 10 m)", 5: "five decimals of a degree (about 1 m)" };
   function feedSource(home, info) {
     const read = info && /^\d{4}-\d{2}-\d{2}/.test(String(info.pulled || "")) ? E.day(info.pulled.slice(0, 10)) : null;
+    const prec = info && Object.prototype.hasOwnProperty.call(PRECISION, info.digits) ? PRECISION[info.digits] : null;
     return `Source: <a href="https://www.mosquitoalert.com">Mosquito Alert</a>` +
       (home.portal ? `, through the data of the <a href="${home.portal}">${E.esc(home.name)} portal</a>` : "") +
-      `. Every report counted, identified or not; positions rounded to two decimals of a degree (about 1 km). Each ` +
-      `report is shown on the day it was made.` + (read ? ` Read from Mosquito Alert on ${E.fmtDay(read)}.` : "");
+      `. Every report counted, identified or not` + (prec ? `; positions to ${prec}` : "") + `. Each report is shown ` +
+      `on the day it was made.` + (read ? ` Read from Mosquito Alert on ${E.fmtDay(read)}.` : "");
   }
   function feedStats(el, rows) {
     const n = E.countTypes(rows);

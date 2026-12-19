@@ -216,10 +216,10 @@
                                    : { rows, prov: [] });
 
   // ---- Mosquito Alert reports, a country's file each (reports_ma.csv): every report counted, identified or not (adult
-  // mosquitoes, bites and breeding sites), each with its day, its position to two decimals of a degree (about 1 km), its
+  // mosquitoes, bites and breeding sites), each with its day, its position (reports_ma.json gives its decimals), its
   // type, and for an adult its species and who identified it (its column "validated" only says whether that was the
-  // experts, so it is not read). Beside it, reports_ma.json says when the reports were read. Jamaica's are published
-  // with its portal's data. ----
+  // experts, so it is not read). Beside it, reports_ma.json says when the reports were read and to how many decimals
+  // the positions are given. Jamaica's are published with its portal's data. No position is rounded here. ----
   E.FEEDS = {
     jamaica: LABS + "jamaica-nowcast-data/data/reports_ma.csv",
     brazil: LABS + "e4warning-reports-data/data/brazil/reports_ma.csv",
