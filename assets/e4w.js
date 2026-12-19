@@ -233,9 +233,10 @@
   const feedOverride = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? new URLSearchParams(location.search).get("feed") : null;
   E.feedUrl = (id) => feedOverride || E.FEEDS[id];
   E.TYPES = {
-    adult: { label: "Adult mosquitoes", one: "Adult mosquito", color: "#1b64be", shape: "circle" },
-    bite: { label: "Bites", one: "Bite", color: "#c2185b", shape: "triangle" },
-    site: { label: "Breeding sites", one: "Breeding site", color: "#1f7a3a", shape: "square" },
+    // the colours of the Jamaica portal's reports map, so a type looks the same on both sites
+    adult: { label: "Adult mosquitoes", one: "Adult mosquito", color: "#d95f02", shape: "circle" },
+    bite: { label: "Bites", one: "Bite", color: "#7570b3", shape: "triangle" },
+    site: { label: "Breeding sites", one: "Breeding site", color: "#1b9e77", shape: "square" },
   };
   const yes = (v) => v === true || /^true$/i.test(String(v));
   const has = (o, k) => k != null && Object.prototype.hasOwnProperty.call(o, k);
