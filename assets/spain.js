@@ -135,21 +135,18 @@
       muniLookup = new Map();
       const expr = ["match", ["to-string", ["get", "NATCODE"]]];
       const seen = new Set();
-      let sum = 0;
       for (const r of rows) {
         const code = r.NATCODE != null ? String(r.NATCODE) : null;
         const v = r.ma_prob_mean;
         if (!code) continue;
         muniLookup.set(code, { value: v, name: r.NAMEUNIT });
-        sum += parseFloat(v) || 0;
         if (v != null && !seen.has(code)) { seen.add(code); expr.push(code, colorOf(v)); }
       }
       expr.push("rgba(0, 0, 0, 0)");
       for (const id of ["muni-high", "muni-low"]) mb.setPaintProperty(id, "fill-color", seen.size ? expr : "rgba(0, 0, 0, 0)");
       state.shown.muni = date;
       setStats("muni", `<div>Day: <strong>${E.fmtDay(date)}</strong>${forecastText(date)}</div>` +
-        `<div>Municipalities: <strong>${E.fmtInt(rows.length)}</strong></div>` +
-        `<div>Average of the municipalities: <strong>${fmt3(rows.length ? sum / rows.length : null)}</strong></div>`);
+        `<div>Municipalities: <strong>${E.fmtInt(rows.length)}</strong></div>`);
     } catch (err) {
       console.warn(err);
       if (/WebGL/.test(String(err && err.message))) {
