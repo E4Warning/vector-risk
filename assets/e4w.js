@@ -1,0 +1,366 @@
+/* The E4Warning showcase, shared by every page: the places and where their data are published, the formats, loading
+   the data, the page's frame (header, the places, the footer with the funders' statement) and the charts.
+   Every estimate is read live from the public files of each place's portal or feed; nothing is copied here, and
+   nothing is invented: when a file cannot be read, the page says so. Needs d3 and Plot (assets/vendor). */
+(function () {
+  "use strict";
+  const E = (window.E4W = {});
+  const ROOT = document.body.dataset.root || "./";
+  E.ROOT = ROOT;
+  const LABS = "https://labs.mosquitoalert.com/";
+
+  // ---- the places ----
+  // status: operational (running every day, for use through its portal), experimental (running every day, not yet
+  // for decisions), preparation (Mosquito Alert reports only; estimates once there are enough reports).
+  E.STATUS = {
+    operational: { label: "Operational", text: "Running every day. Public health agencies should use the place's own portal." },
+    experimental: { label: "Experimental", text: "Running every day, but not yet for decisions." },
+    preparation: { label: "In preparation", text: "Mosquito Alert reports so far; model estimates will come once there are enough reports." },
+  };
+  E.PLACES = [
+    { id: "barcelona", name: "Barcelona", where: "Catalonia, Spain", status: "operational", kind: "nowcast", map: "europe",
+      lat: 41.3874, lon: 2.1686, side: "right", tz: "Europe/Madrid", species: "tiger mosquito",
+      portal: LABS + "barcelona-nowcast/", data: LABS + "barcelona-nowcast-data/", measures: ["catch", "presence"],
+      desc: "Daily nowcast, forecasts and 20 m maps of the tiger mosquito, from Mosquito Alert reports, smart traps and conventional traps.",
+      lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) across Barcelona, from Mosquito Alert citizen-science reports, smart traps and conventional traps. The city's portal also gives the estimates for each neighbourhood, street-level maps, forecasts and data downloads." },
+    { id: "attica", name: "Attica", where: "Greece", status: "operational", kind: "nowcast", map: "europe",
+      lat: 37.9838, lon: 23.7275, side: "right", tz: "Europe/Athens", species: "tiger mosquito",
+      portal: LABS + "attica-nowcast/", data: LABS + "attica-nowcast-data/", measures: ["smart_trap_catch"],
+      desc: "Daily nowcast of the tiger mosquito from the smart traps of the Benaki Phytopathological Institute and the weather.",
+      lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Attica, from the smart traps of the Benaki Phytopathological Institute and the weather. The portal also gives the hour-by-hour forecast for the coming days." },
+    { id: "spain", name: "Spain", where: "every municipality", status: "operational", kind: "spain", map: "europe",
+      lat: 40.2, lon: -3.6, side: "left", tz: "Europe/Madrid", country: true,
+      desc: "Daily estimates for every municipality in Spain from the Mosquito Alert model, with a daily report.",
+      lede: "Daily estimates of the tiger mosquito (Aedes albopictus) for every municipality in Spain, and on a 1 km grid, from the Mosquito Alert model (MosquitoAlertES)." },
+    { id: "girona", name: "Girona", where: "Catalonia, Spain", status: "experimental", kind: "nowcast", map: "europe",
+      lat: 41.9794, lon: 2.8214, side: "right", tz: "Europe/Madrid", species: "tiger mosquito",
+      portal: LABS + "girona-nowcast/", data: LABS + "girona-nowcast-data/", measures: ["smart_trap_catch"],
+      desc: "Barcelona's smart-trap model run with Girona's weather; Girona's own smart traps are not yet included.",
+      lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Girona, from the smart-trap model of Barcelona run with Girona's weather. Girona's own smart traps are not yet included, so the estimates follow Girona's weather but the season's course and level are Barcelona's." },
+    { id: "jamaica", name: "Jamaica", where: "near Spanish Town", status: "experimental", kind: "nowcast", map: "americas",
+      lat: 17.9911, lon: -76.9574, side: "left", tz: "America/Jamaica", species: "Aedes",
+      portal: LABS + "jamaica-nowcast/", data: LABS + "jamaica-nowcast-data/", measures: ["smart_trap_catch"],
+      unit: "per day, at the smart trap", measureLabel: "Expected catch of the smart trap per day",
+      warning: "<strong>Experimental: do not rely on these estimates yet.</strong> They come from a single smart trap, at its current place since 27 November 2026, and the weather, and they have not been checked against other data.",
+      desc: "A first look at the daily activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather.",
+      lede: "Experimental daily estimates of the activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather. A first look, not yet for decisions." },
+    { id: "brazil", name: "Brazil", where: "", status: "preparation", kind: "reports", map: "americas",
+      lat: -10.5, lon: -51.9, side: "right", country: true, children: ["rio-de-janeiro", "sao-paulo"],
+      desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus so far, with Rio de Janeiro and São Paulo." },
+    { id: "rio-de-janeiro", name: "Rio de Janeiro", where: "Brazil", status: "preparation", kind: "reports", map: "americas",
+      lat: -22.9068, lon: -43.1729, side: "right", parent: "brazil",
+      desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus within 40 km of the city centre." },
+    { id: "sao-paulo", name: "São Paulo", where: "Brazil", status: "preparation", kind: "reports", map: "americas",
+      lat: -23.5505, lon: -46.6333, side: "left", parent: "brazil",
+      desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus within 40 km of the city centre." },
+    { id: "kingston", name: "Kingston", where: "Jamaica", status: "preparation", kind: "reports", map: "americas",
+      lat: 17.9714, lon: -76.7930, side: "right",
+      desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus within 25 km of the city centre." },
+  ];
+  E.place = (id) => E.PLACES.find((p) => p.id === id);
+  E.href = (p) => ROOT + p.id + "/";
+
+  // ---- measures ----
+  E.MEASURES = {
+    catch: { label: "Expected catch per trap-day", short: "Expected catch", unit: "per trap-day, citywide", color: "#257de0",
+             tip: "Expected catch: {value} per trap-day",
+             about: "The number of female tiger mosquitoes that a BG-Sentinel trap, the standard trap for adult mosquitoes, would catch in a day, averaged over the city." },
+    presence: { label: "Probability of presence", short: "Probability of presence", unit: "citywide", color: "#f47230",
+                tip: "Probability of presence: {value}",
+                about: "The probability that tiger mosquitoes are present at a given place on a given day, averaged over the city." },
+    smart_trap_catch: { label: "Expected catch of one smart trap per day", short: "Expected catch", unit: "per smart trap and day",
+                        color: "#257de0", tip: "Expected catch: {value}",
+                        about: "The number of female mosquitoes that one smart trap would catch in a day. Smart traps count and classify the mosquitoes that enter them, hour by hour." },
+  };
+  E.RAMP = {
+    catch: ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"],
+    presence: ["#fde3d3", "#f9b48d", "#f47230", "#c4511a", "#8a3510"],
+  };
+  E.INK2 = "#5c5c5c";
+
+  // ---- formats (English; every day is a date held as midnight UTC, so that no time zone shifts it) ----
+  const LOCALE = "en-GB";                                    // not "L", which is Leaflet
+  const dLong = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const dShort = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", timeZone: "UTC" });
+  const dMonth = new Intl.DateTimeFormat(LOCALE, { month: "short", timeZone: "UTC" });
+  const dMonthYear = new Intl.DateTimeFormat(LOCALE, { month: "short", year: "numeric", timeZone: "UTC" });
+  E.day = (s) => (s instanceof Date ? s : s ? new Date(String(s).slice(0, 10) + "T00:00:00Z") : null);
+  E.iso = (d) => E.day(d).toISOString().slice(0, 10);
+  E.todayIn = (tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  E.addDays = (d, n) => new Date(+E.day(d) + n * 864e5);
+  E.fmtDay = (d) => (d ? dLong.format(E.day(d)) : "");
+  E.fmtDayShort = (d) => (d ? dShort.format(E.day(d)) : "");
+  E.fmtMonth = (d) => dMonth.format(d);
+  E.fmtMonthYear = (d) => dMonthYear.format(d);
+  E.fmtYear = (d) => String(d.getUTCFullYear());
+  E.fmtNum = (x, digits) => new Intl.NumberFormat(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(x);
+  E.fmtInt = (x) => new Intl.NumberFormat(LOCALE).format(x);
+  // Expected catch (as on the portals): one decimal from 10, two from 1, two significant digits below 1.
+  E.fmtCatch = (x) => {
+    if (x == null || isNaN(x)) return "–";
+    if (x >= 10) return E.fmtNum(x, 1);
+    if (x >= 1) return E.fmtNum(x, 2);
+    if (x === 0) return "0";
+    return E.fmtNum(x, Math.min(5, Math.max(2, 1 - Math.floor(Math.log10(x)))));
+  };
+  E.fmtPct = (x, digits = 1) => (x == null || isNaN(x) ? "–"
+    : new Intl.NumberFormat(LOCALE, { style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(x));
+  E.fmtValue = (m) => (m === "presence" ? (x) => E.fmtPct(x) : E.fmtCatch);
+  E.tickFormat = (m) => (m === "presence" ? (x) => E.fmtPct(x, 0) : (x) => E.fmtNum(x, Number.isInteger(x) || x >= 10 ? 0 : x >= 1 ? 1 : 2));
+  E.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  E.fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+
+  // ---- data ----
+  function parseRow(r) {
+    const o = {};
+    for (const k in r) {
+      const v = r[k];
+      if (v === "" || v === "NA") o[k] = null;
+      else if (/^\d{4}-\d{2}-\d{2}$/.test(v)) o[k] = E.day(v);
+      else if (v === "TRUE" || v === "FALSE") o[k] = v === "TRUE";
+      else if (!isNaN(+v)) o[k] = +v;
+      else o[k] = v;
+    }
+    return o;
+  }
+  const get = (url) => fetch(url, { cache: "no-cache" }).then((r) => {
+    if (!r.ok) throw new Error(url + " (" + r.status + ")");
+    return r;
+  });
+  E.getJSON = (url) => get(url).then((r) => r.json());
+  E.getCSV = (url) => get(url).then((r) => r.text()).then((t) => d3.csvParse(t, parseRow));
+
+  // A portal's estimates: the newest issue (latest.json), every day as first published (series_citywide.csv) and the
+  // provisional days up to today (provisional_citywide.csv), from its data repository.
+  E.loadNowcast = async function (p) {
+    const base = p.data + "data/";
+    const [latest, series, prov] = await Promise.all([
+      E.getJSON(base + "latest.json"), E.getCSV(base + "series_citywide.csv"),
+      E.getCSV(base + "provisional_citywide.csv").catch(() => [])]);
+    return { latest, series, prov };
+  };
+  E.pick = (rows, m) => rows.filter((r) => r[m + "_mean"] != null)
+    .map((r) => ({ date: r.date, mean: r[m + "_mean"], lo: r[m + "_q05"], hi: r[m + "_q95"] }));
+  // Today's estimate in the place (from the provisional days, else the series), else the newest day.
+  E.todayRow = function (p, nc, m) {
+    const today = E.todayIn(p.tz);
+    const prov = E.pick(nc.prov, m), ser = E.pick(nc.series, m);
+    const at = (rows) => rows.find((r) => E.iso(r.date) === today);
+    let row = at(prov), provisional = !!row;
+    if (!row) row = at(ser);
+    if (!row) {
+      const all = ser.concat(prov);
+      row = all[all.length - 1];
+      provisional = !!prov.length && row === prov[prov.length - 1];
+    }
+    return row ? { ...row, provisional, isToday: E.iso(row.date) === today } : null;
+  };
+  // The days from `from` to `to` (Dates, inclusive) of the series and of the provisional days.
+  E.window = function (nc, m, from, to) {
+    const inW = (r) => r.date >= from && r.date <= to;
+    return { rows: E.pick(nc.series, m).filter(inW), prov: E.pick(nc.prov, m).filter(inW) };
+  };
+  E.whenText = function (row, extra) {
+    if (!row) return "";
+    const day = E.fmtDay(row.date);
+    const s = row.isToday ? "Today, " + day : day;
+    return s + (row.provisional ? " (provisional)" : "") + (extra ? " " + extra : "");
+  };
+
+  // Spain: the Mosquito Alert model's daily feed (MosquitoAlertES): each day's mean for Spain (its country series), and the
+  // day of its newest run (the date of the newest commit of the feed, from GitHub's API; kept for an hour).
+  const ES = "https://raw.githubusercontent.com/Mosquito-Alert/MosquitoAlertES/main/";
+  E.SPAIN = {
+    base: ES + "data/",
+    report: "https://labs.mosquitoalert.com/MosquitoAlertES/daily_report.html",
+    repo: "https://github.com/Mosquito-Alert/MosquitoAlertES",
+    label: "Vector risk index", unit: "mean for Spain", color: "#c0392b",
+  };
+  E.spainRunDate = async function () {
+    const key = "e4w-spain-run";
+    try {
+      const c = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (c && Date.now() - c.t < 36e5 && c.d) return E.day(c.d);
+    } catch (e) { /* private mode */ }
+    const j = await E.getJSON("https://api.github.com/repos/Mosquito-Alert/MosquitoAlertES/commits?path=data/time_profile_country.json&per_page=1");
+    const d = j && j[0] && j[0].commit && j[0].commit.committer && j[0].commit.committer.date;
+    if (!d) return null;
+    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d.slice(0, 10) })); } catch (e) { /* private mode */ }
+    return E.day(d.slice(0, 10));
+  };
+  E.loadSpain = async function () {
+    const [country, run] = await Promise.all([E.getJSON(E.SPAIN.base + "time_profile_country.json"),
+                                              E.spainRunDate().catch((e) => { console.warn(e); return null; })]);
+    const rows = country.filter((r) => r.ma_prob_mean != null).map((r) => ({ date: E.day(r.date), mean: +r.ma_prob_mean }));
+    return { rows, run };
+  };
+  // The days up to the run (solid) and after it (dashed: the run's forecasts).
+  E.splitRun = (rows, run) => (run ? { rows: rows.filter((r) => r.date <= run), prov: rows.filter((r) => r.date > run) }
+                                   : { rows, prov: [] });
+
+  // Mosquito Alert's reports of a place in preparation (scripts/update_reports.py).
+  E.loadReports = (id) => E.getJSON(ROOT + "data/reports/" + id + ".json");
+  E.SPECIES = {
+    aegypti: { name: "Aedes aegypti", short: "Ae. aegypti", color: "#1b64be" },
+    albopictus: { name: "Aedes albopictus", short: "Ae. albopictus", color: "#e66101" },
+  };
+  E.reportsText = function (r) {
+    if (!r.reports) return "No reports yet";
+    const parts = Object.keys(E.SPECIES).filter((s) => r.by_species[s]).map((s) => `${E.fmtInt(r.by_species[s])} <em>${E.SPECIES[s].short}</em>`);
+    return `${E.fmtInt(r.reports)} report${r.reports === 1 ? "" : "s"}: ${parts.join(", ")}`;
+  };
+
+  // ---- the page's frame ----
+  E.frame = function (current) {
+    const head = document.createElement("header");
+    head.className = "site-header";
+    head.innerHTML = `<div class="inner"><a class="brand" href="${ROOT}"><img src="${ROOT}assets/img/e4warning-logo.png" ` +
+      `width="140" height="26" alt="E4Warning"><span>Vector Risk Portals</span></a>` +
+      `<nav class="site-nav" aria-label="Site"><a href="${ROOT}"${current === "home" ? ' aria-current="page"' : ""}>Overview</a>` +
+      `<a href="${ROOT}#about">About</a><a class="ext" href="https://www.e4warning.eu">E4Warning</a></nav></div>`;
+    const places = document.createElement("nav");
+    places.className = "place-nav";
+    places.setAttribute("aria-label", "Places");
+    places.innerHTML = "<ul>" + E.PLACES.map((p) =>
+      `<li><a href="${E.href(p)}"${p.id === current ? ' aria-current="page"' : ""}>${E.esc(p.name)}</a></li>`).join("") + "</ul>";
+    document.body.prepend(head, places);
+    const cur = places.querySelector('[aria-current="page"]');
+    if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+    window.scrollTo(0, 0);
+    const foot = document.createElement("footer");
+    foot.className = "site-footer";
+    foot.innerHTML =
+      `<div class="inner">An overview of the mosquito nowcasts of the <a href="https://www.e4warning.eu">E4Warning</a> project. ` +
+      `Each place's estimates are read from its own portal or data feed, linked on its page; the reports are those of ` +
+      `<a href="https://www.mosquitoalert.com">Mosquito Alert</a>. Site code under the ` +
+      `<a href="https://github.com/E4Warning/vector-risk">GNU GPL v3</a>. © 2025–26 ` +
+      `<a href="https://johnrbpalmer.com">John R.B. Palmer</a> and the E4Warning team.</div>` +
+      `<div class="inner funding"><div class="funding-logos">` +
+      `<img src="${ROOT}assets/img/erc-funded-by-eu.png" width="186" height="80" alt="Funded by the European Union. European Research Council, established by the European Commission">` +
+      `<img src="${ROOT}assets/img/funded-by-eu.png" width="224" height="50" alt="Funded by the European Union">` +
+      `</div><p>This project has received funding from the European Research Council (ERC) under the European Union’s ` +
+      `Horizon 2020 research and innovation programme (Grant agreement No. 853271), and from the European Union's Horizon ` +
+      `Europe programme (E4Warning, 101086640). The content of this website represents the views of the author only and is ` +
+      `his sole responsibility. The European Commission does not accept any responsibility for the use that may be made of ` +
+      `the information it contains.</p></div>`;
+    document.body.append(foot);
+  };
+  E.chip = (status) => `<span class="chip ${status}">${E.STATUS[status].label}</span>`;
+  E.fail = function (el, err, what) {
+    console.warn(err);
+    el.innerHTML = `<p class="error">${E.esc(what || "The data could not be read just now")}. Please try again later.</p>`;
+  };
+  // Redraw on a change of width (not of height, which phones change while scrolling).
+  E.onResize = function (fn) {
+    let w = window.innerWidth, timer = null;
+    window.addEventListener("resize", () => {
+      if (window.innerWidth === w) return;
+      w = window.innerWidth;
+      clearTimeout(timer);
+      timer = setTimeout(fn, 150);
+    });
+  };
+
+  // ---- background maps ----
+  // Esri's light grey map (CARTO's light map now needs a key), and its place names on top where they help.
+  const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+  E.ESRI_GREY = ESRI + "Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}";
+  E.ESRI_GREY_CREDIT = 'Background map &copy; <a href="https://www.esri.com">Esri</a>, HERE, Garmin, &copy; ' +
+    '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, and the GIS user community';
+  E.lightTiles = function (map, names) {
+    L.tileLayer(E.ESRI_GREY, { maxNativeZoom: 16, maxZoom: 19, attribution: E.ESRI_GREY_CREDIT }).addTo(map);
+    if (names) L.tileLayer(ESRI + "Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom: 16, maxZoom: 19 }).addTo(map);
+  };
+  // Catalonia: the ICGC's grey map (CC BY 4.0), faded, as on the Barcelona portal
+  E.icgcTiles = (map) => L.tileLayer("https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandard-gris/MON3857NW/{z}/{x}/{y}.png", {
+    maxZoom: 18, minZoom: 7, opacity: 0.55,
+    attribution: 'Background map &copy; <a href="https://www.icgc.cat/">Institut Cartogràfic i Geològic de Catalunya</a>',
+  }).addTo(map);
+  E.newMap = function (id, opts) {
+    const map = L.map(id, { scrollWheelZoom: false, zoomSnap: 0.25, ...(opts || {}) });
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    return map;
+  };
+
+  // ---- charts ----
+  // The daily series (as on the portals): line, 90% band, the provisional days dashed with a lighter band, a grey
+  // reference line, a marked day, and a pointer with its tip.
+  // o: rows and prov [{date, mean, lo, hi}], color, tip (row => text), height, xDomain, yMax, tickFormat,
+  //    ref [{date, mean}] (grey), mark {date, text}, provText.
+  E.seriesChart = function (el, o) {
+    const width = Math.max(280, Math.floor(el.clientWidth || 640));
+    const color = o.color;
+    const rows = o.rows || [];
+    const prov = (o.prov || []).map((r) => ({ ...r, prov: true }));
+    const joined = prov.length && rows.length ? [rows[rows.length - 1], ...prov] : prov;
+    const all = rows.concat(prov);
+    if (!all.length) { el.innerHTML = '<p class="sub">No estimates for these days.</p>'; return null; }
+    const hasBand = all.some((r) => r.lo != null);
+    const span = o.xDomain ? (o.xDomain[1] - o.xDomain[0]) / 864e5 : (all[all.length - 1].date - all[0].date) / 864e5;
+    const marks = [Plot.ruleY([0], { stroke: "#cccccc" })];
+    if (hasBand) {
+      marks.push(Plot.areaY(rows, { x: "date", y1: "lo", y2: "hi", fill: color, fillOpacity: 0.2 }));
+      if (joined.length) marks.push(Plot.areaY(joined, { x: "date", y1: "lo", y2: "hi", fill: color, fillOpacity: 0.1 }));
+    }
+    if (o.ref && o.ref.length) marks.push(Plot.lineY(o.ref, { x: "date", y: "mean", stroke: "#8c8c8c", strokeWidth: 1.25 }));
+    marks.push(Plot.lineY(rows, { x: "date", y: "mean", stroke: color, strokeWidth: 2 }));
+    if (joined.length) marks.push(Plot.lineY(joined, { x: "date", y: "mean", stroke: color, strokeWidth: 2, strokeDasharray: "5,4" }));
+    if (o.mark) {
+      marks.push(Plot.ruleX([o.mark.date], { stroke: E.INK2, strokeWidth: 1, strokeDasharray: "2,2" }),
+                 Plot.text([o.mark], { x: "date", text: "text", frameAnchor: "top", textAnchor: o.mark.anchor || "end",
+                                       dx: o.mark.anchor === "start" ? 4 : -4, dy: -12, fill: E.INK2, fontSize: 11 }));
+    }
+    const tip = (d) => o.tip(d) + (d.prov ? "\n" + (o.provText || "Provisional") : "");
+    marks.push(
+      Plot.ruleX(all, Plot.pointerX({ x: "date", stroke: E.INK2, strokeOpacity: 0.4 })),
+      Plot.dot(all, Plot.pointerX({ x: "date", y: "mean", r: 4, fill: color, stroke: "white", strokeWidth: 1.5 })),
+      Plot.tip(all, Plot.pointerX({ x: "date", y: "mean", title: tip, fontSize: 12, lineHeight: 1.3 }))
+    );
+    // more than 500 days: a tick each quarter, or on a phone each year; else each month, or every other month
+    const every = span > 500 ? (width < 560 ? 12 : 3) : width < 560 ? 2 : 1;
+    const longFormat = width < 560 ? E.fmtYear : E.fmtMonthYear;
+    const chart = Plot.plot({
+      width, height: o.height || 240, marginLeft: 50, marginRight: 14, marginTop: 24, marginBottom: 28,
+      style: { fontFamily: "inherit", fontSize: "12px", color: E.INK2, overflow: "visible" },
+      x: { type: "utc", label: null, ...(o.xDomain ? { domain: o.xDomain } : {}),
+           ...(span > 75 ? { ticks: d3.utcMonth.every(every), tickFormat: span > 500 ? longFormat : E.fmtMonth }
+                         : { ticks: 6, tickFormat: E.fmtDayShort }) },
+      y: { label: null, grid: true, nice: true, zero: true, ...(o.yMax > 0 ? { domain: [0, o.yMax] } : {}),
+           tickFormat: o.tickFormat },
+      marks,
+    });
+    el.replaceChildren(chart);
+    return chart;
+  };
+  // A card's small chart of the last 30 days: the line and its band, the provisional days dashed, today's dot.
+  E.sparkline = function (el, rows, prov, color, label) {
+    const width = Math.max(180, Math.floor(el.clientWidth || 260));
+    const p = (prov || []).map((r) => ({ ...r, prov: true }));
+    const joined = p.length && rows.length ? [rows[rows.length - 1], ...p] : p;
+    const all = rows.concat(p);
+    if (!all.length) { el.replaceChildren(); return; }
+    const last = all[all.length - 1];
+    const marks = [];
+    if (all.some((r) => r.lo != null)) {
+      marks.push(Plot.areaY(rows, { x: "date", y1: "lo", y2: "hi", fill: color, fillOpacity: 0.16 }));
+      if (joined.length) marks.push(Plot.areaY(joined, { x: "date", y1: "lo", y2: "hi", fill: color, fillOpacity: 0.08 }));
+    }
+    marks.push(Plot.lineY(rows, { x: "date", y: "mean", stroke: color, strokeWidth: 1.75 }));
+    if (joined.length) marks.push(Plot.lineY(joined, { x: "date", y: "mean", stroke: color, strokeWidth: 1.75, strokeDasharray: "3,3" }));
+    marks.push(Plot.dot([last], { x: "date", y: "mean", r: 3, fill: color }));
+    const chart = Plot.plot({ width, height: 52, marginTop: 4, marginBottom: 4, marginLeft: 2, marginRight: 6,
+                              x: { type: "utc", axis: null }, y: { axis: null, zero: true }, marks });
+    chart.setAttribute("role", "img");
+    if (label) chart.setAttribute("aria-label", label);
+    el.replaceChildren(chart);
+  };
+  // A colour ramp's legend: the colours blended from end to end, as the maps draw them, and the labels at both ends.
+  let rampId = 0;
+  E.rampLegend = function (colors, lo, hi) {
+    const id = "ramp-" + ++rampId;
+    return `<svg class="ramp" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><defs>` +
+      `<linearGradient id="${id}">` + colors.map((c, i) => `<stop offset="${i / (colors.length - 1)}" stop-color="${c}"/>`).join("") +
+      `</linearGradient></defs><rect width="220" height="10" fill="url(#${id})"/></svg>` +
+      `<div class="ramp-labels"><span>${lo}</span><span>${hi}</span></div>`;
+  };
+})();

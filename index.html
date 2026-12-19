@@ -1,301 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E4Warning Vector Risk Portals</title>
-    <meta name="description" content="Interactive webmaps showing risk of vector mosquitoes for countries and cities">
-    <link rel="icon" type="image/png" href="https://www.e4warning.eu/wp-content/uploads/2023/02/E4Warning-logos_2.png">
-    
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-          crossorigin=""/>
-    
-    <!-- Mapbox GL JS for vector tiles -->
-    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
-    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
-    
-    <!-- Chart.js for visualizations -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-    
-    <!-- Chroma.js for color scales -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chroma-js/2.4.2/chroma.min.js"
-            crossorigin="anonymous"></script>
-    <!-- Pako for gzip decompression fallback -->
-    <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js" crossorigin="anonymous"></script>
-    
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E4Warning Vector Risk Portals: mosquito nowcasts</title>
+  <meta name="description" content="An overview of the mosquito nowcasts of the E4Warning project: daily estimates of mosquito activity for Barcelona, Girona, Attica, Jamaica and Spain, and the places in preparation.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="assets/e4w.css">
 </head>
-<body>
-    <header>
-        <div class="container">
-            <h1>E4Warning Vector Risk Portals</h1>
-            <p class="subtitle">Interactive Risk Assessment for Disease-Vector Mosquitoes</p>
-        </div>
-    </header>
+<body data-root="./" data-page="home">
+  <main>
+    <section class="hero">
+      <h1>Mosquito nowcasts of the E4Warning project</h1>
+      <p class="lede">E4Warning develops early-warning tools for mosquito-borne disease. This page brings together the
+        places where its mosquito nowcasts are running or being prepared: daily estimates of mosquito activity from
+        smart traps, citizen science and the weather. Each estimate below is read live from the place's own portal,
+        and public health agencies should use those portals, linked from each card. This page is an overview.</p>
+    </section>
 
-    <nav class="main-nav">
-        <div class="container">
-            <ul>
-                <li><a href="#home" class="active">Home</a></li>
-                <li class="dropdown">
-                    <a href="#countries" class="dropdown-toggle">Countries</a>
-                    <ul class="dropdown-menu">
-                        <li><a href="#" data-region="spain">Spain</a></li>
-                        <li><a href="#" data-region="brazil">Brazil</a></li>
-                        <li><a href="#" data-region="jamaica">Jamaica</a></li>
-                        <li><a href="#" data-region="vietnam">Vietnam</a></li>
-                    </ul>
-                </li>
-                <li class="dropdown">
-                    <a href="#cities" class="dropdown-toggle">Cities</a>
-                    <ul class="dropdown-menu">
-                        <li><a href="#" data-region="barcelona">Barcelona</a></li>
-                        <li><a href="#" data-region="rio-de-janeiro">Rio de Janeiro</a></li>
-                        <li><a href="#" data-region="kingston">Kingston</a></li>
-                        <li><a href="#" data-region="ho-chi-minh">Ho Chi Minh City</a></li>
-                    </ul>
-                </li>
-                <li><a href="#about">About</a></li>
-            </ul>
-        </div>
-    </nav>
+    <div class="home-maps">
+      <figure>
+        <figcaption>Europe</figcaption>
+        <div id="map-europe" class="map home-map" role="region" aria-label="Map of the places in Europe"></div>
+      </figure>
+      <figure>
+        <figcaption>The Americas</figcaption>
+        <div id="map-americas" class="map home-map" role="region" aria-label="Map of the places in the Americas"></div>
+      </figure>
+    </div>
+    <div class="map-key">
+      <span><i style="border-color:#1a7f37;background:#1a7f37"></i>Operational</span>
+      <span><i style="border-color:#b07d00;background:#e0a800"></i>Experimental</span>
+      <span><i style="border-color:#6e7781;background:#fff"></i>In preparation</span>
+    </div>
 
-    <main>
-        <div id="home-section" class="section active">
-            <div class="container">
-                <div class="hero">
-                    <div class="e4warning-header">
-                        <a href="https://www.e4warning.eu" target="_blank" rel="noopener noreferrer">
-                            <img src="https://www.e4warning.eu/wp-content/uploads/2023/02/E4Warning-logos_2.png" alt="E4Warning Logo" class="e4warning-logo">
-                        </a>
-                    </div>
-                    <p class="intro-text">
-                        E4Warning Vector Risk Portals is an interactive platform for visualizing and analyzing the risk of disease-vector mosquitoes. 
-                        The risk information displayed is generated by predictive models running in companion repositories. 
-                        The Vector Risk Portals site is being developed under the <a href="https://www.e4warning.eu" target="_blank" rel="noopener noreferrer">E4Warning project</a> 
-                        (Eco-Epidemiological Intelligence for early Warning and response to mosquito-borne disease risk in Endemic and Emergence settings) 
-                        funded by the European Union's Horizon Europe programme under Grant Agreement 101086640.
-                    </p>
-                </div>
-                
-                <div class="features">
-                    <div class="feature-card">
-                        <h3>🗺️ Interactive Maps</h3>
-                        <p>Explore detailed risk maps with multiple layers and visualization options</p>
-                    </div>
-                    <div class="feature-card">
-                        <h3>📊 Data Visualizations</h3>
-                        <p>View risk trends and patterns through charts and graphs</p>
-                    </div>
-                    <div class="feature-card">
-                        <h3>🌍 Multiple Regions</h3>
-                        <p>Access risk data for various countries and cities</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <section id="places" aria-label="Places">
+      <h2 class="group-title">Operational <span class="chip operational">Operational</span></h2>
+      <p class="sub group-sub">Running every day. Public health agencies should use the place's own portal.</p>
+      <div class="cards" id="cards-operational"></div>
 
-        <div id="map-section" class="section">
-            <div class="container-fluid">
-                <div class="map-header">
-                    <h2 id="region-title">Region Risk Map</h2>
-                    <a id="latest-report-link" class="btn btn-primary" href="#report-section" style="display: none;">Latest Report</a>
-                </div>
-                
-                <div id="coming-soon-section" class="coming-soon-container" style="display: none;">
-                    <div class="coming-soon-content">
-                        <h2>Coming Soon</h2>
-                        <p>Data for this region is currently being prepared and will be available soon.</p>
-                    </div>
-                </div>
-                
-                <div class="map-container">
-                    <div class="map-sidebar">
-                        <div class="sidebar-section" id="date-selector-section" style="display: none;">
-                            <h3>Select Date</h3>
-                            <input type="date" id="data-date-picker" class="date-picker">
-                            <p class="info-text" style="display: none;"></p>
-                        </div>
-                        
-                        <div class="sidebar-section" id="vector-selector-section">
-                            <h3>Mosquito Vector</h3>
-                            <select id="vector-selector" class="vector-selector">
-                                <option value="ae-albopictus" selected>Ae. albopictus</option>
-                                <option value="ae-aegypti" disabled>Ae. aegypti</option>
-                                <option value="ae-japonicus" disabled>Ae. japonicus</option>
-                                <option value="ae-koreicus" disabled>Ae. koreicus</option>
-                                <option value="culex" disabled>Culex</option>
-                            </select>
-                            <p class="info-text" style="font-size: 0.85em; margin-top: 5px;">Additional vectors coming soon</p>
-                        </div>
-                        
-                        <div class="sidebar-section" id="model-selector-section">
-                            <h3>Model</h3>
-                            <select id="model-selector" class="model-selector">
-                                <option value="mosquito-alert-municipalities" selected>Mosquito Alert Municipalities</option>
-                                <option value="mosquito-alert-grid">Mosquito Alert 1km grid</option>
-                                <option value="ensemble" disabled>Ensemble Model</option>
-                                <option value="climatic" disabled>Climatic Model</option>
-                            </select>
-                            <p class="info-text" style="font-size: 0.85em; margin-top: 5px;">Additional models coming soon</p>
-                        </div>
-                        
-                        <div class="sidebar-section">
-                            <h3>Basemap</h3>
-                            <select id="basemap-selector" class="basemap-selector">
-                                <option value="osm">OpenStreetMap</option>
-                                <option value="osm-light">Light Street Map</option>
-                                <option value="satellite" selected>Satellite</option>
-                                <option value="topo">Topographic</option>
-                            </select>
-                        </div>
-                        
-                        <div class="sidebar-section">
-                            <h3>Layers</h3>
-                            <div class="layer-controls">
-                                <label>
-                                    <input type="checkbox" id="risk-layer" checked>
-                                    Risk Level
-                                </label>
-                                <label class="disabled">
-                                    <input type="checkbox" id="observations-layer" disabled>
-                                    Observations
-                                </label>
-                                <!-- <label class="disabled">
-                                    <input type="checkbox" id="range-layer" disabled>
-                                    Range
-                                </label> -->
-                            </div>
-                        </div>
-                        
-                        <div class="sidebar-section">
-                            <h3>Transparency</h3>
-                            <div class="transparency-control">
-                                <label for="transparency-slider">
-                                    <span>Opacity: <span id="transparency-value">70</span>%</span>
-                                </label>
-                                <input type="range" id="transparency-slider" min="0" max="100" value="70" class="transparency-slider">
-                            </div>
-                        </div>
-                        
-                        <div class="sidebar-section">
-                            <h3>Risk Legend</h3>
-                            <div class="legend-continuous">
-                                <div class="legend-label-top">High</div>
-                                <div class="legend-gradient"></div>
-                                <div class="legend-label-bottom">Low</div>
-                            </div>
-                        </div>
-                        
-                        <div class="sidebar-section" id="observations-legend-section" style="display: none;">
-                            <h3>Observations Legend</h3>
-                            <div class="legend">
-                                <div class="legend-item">
-                                    <span class="legend-color obs-presence"></span>
-                                    <span>Presence</span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="sidebar-section">
-                            <h3>Statistics</h3>
-                            <div id="map-stats">
-                                <p>Loading statistics...</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="map-wrapper">
-                        <div id="map"></div>
-                    </div>
-                </div>
-                
-                <div class="visualization-section">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                        <h3 style="margin: 0;">Time Series</h3>
-                        <button id="toggle-legend-btn" class="btn btn-small" style="display: none;">
-                            <span id="legend-btn-text">Select Series</span>
-                        </button>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="riskChart"></canvas>
-                        <div id="legend-popup" class="legend-popup" style="display: none;">
-                            <div class="legend-popup-header">
-                                <h4 aria-hidden="true"></h4>
-                                <button id="legend-close-btn" class="btn btn-small btn-secondary" type="button">Close</button>
-                            </div>
-                            <div class="series-controls" id="series-selector-section" style="display: none;">
-                                <label>
-                                    <input type="checkbox" id="series-citywide" checked>
-                                    <span id="series-citywide-label">Citywide</span>
-                                </label>
-                                <div id="additional-series-list"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+      <h2 class="group-title">Experimental <span class="chip experimental">Experimental</span></h2>
+      <p class="sub group-sub">Running every day, but not yet for decisions.</p>
+      <div class="cards" id="cards-experimental"></div>
 
-                <div id="report-section" class="report-section" style="display: none;">
-                    <div class="report-header">
-                        <h3 id="report-title" style="margin: 0;">Daily Report</h3>
-                        <button id="reload-report-btn" class="btn btn-small btn-secondary" type="button" aria-label="Reload daily report">
-                            Reload
-                        </button>
-                    </div>
-                    <div id="daily-report-container" class="report-container">
-                        <p class="info-text">Select a region with a daily report to view it here.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <h2 class="group-title">In preparation <span class="chip preparation">In preparation</span></h2>
+      <p class="sub group-sub">Mosquito Alert reports so far; model estimates will come once there are enough reports.</p>
+      <div class="cards" id="cards-preparation"></div>
+    </section>
 
-        <div id="about-section" class="section">
-            <div class="container">
-                <h2>About E4Warning Vector Risk Portals</h2>
-                <p>E4Warning Vector Risk Portals is an interactive platform for visualizing and analyzing the risk of disease-vector mosquitoes. The risk information displayed is generated by predictive models running in companion repositories. The Vector Risk Portals site is being developed under the E4Warning project (Eco-Epidemiological Intelligence for early Warning and response to mosquito-borne disease risk in Endemic and Emergence settings) funded by the European Union's Horizon Europe programme under Grant Agreement 101086640.</p>
-                
-                <h3>Data Sources</h3>
-                <p>The platform accesses risk assessment data from public URLs, including:</p>
-                <ul>
-                    <li>CSV files containing time-series risk data</li>
-                    <li>GeoJSON files with spatial risk information</li>
-                    <li>GeoTIFF files for raster-based risk maps</li>
-                </ul>
-                
-                <h3>Available Regions</h3>
-                <ul>
-                    <li><strong>Countries:</strong> Spain, Brazil</li>
-                    <li><strong>Cities:</strong> Barcelona, Rio de Janeiro</li>
-                </ul>
-                
-                <h3>Technology</h3>
-                <p>This is a static web application built with modern web technologies and served via GitHub Pages. It uses Leaflet for interactive mapping and Chart.js for data visualization.</p>
-            </div>
-        </div>
-    </main>
+    <section id="about" class="about-block">
+      <h2>About</h2>
+      <p><a href="https://www.e4warning.eu">E4Warning</a> (Eco-Epidemiological Intelligence for Early Warning and
+        response to Mosquito-borne disease risk in Endemic and Emergence Settings) is funded by the European Union's
+        Horizon Europe programme (grant agreement 101086640).</p>
+      <p>The nowcasts shown here estimate mosquito activity every day, as soon as the data allow. They bring
+        together reports from <a href="https://www.mosquitoalert.com">Mosquito Alert</a>, the citizen-science platform;
+        smart traps, which count and classify the mosquitoes that enter them, hour by hour; conventional traps; and the
+        weather. Each place where they run has its own portal, or for Spain a daily report, with the estimates, how
+        they are made and the data.</p>
+      <h3>The article</h3>
+      <p class="cite">Palmer JRB, Eritja R, Sanpera-Calbet I, Montalvo T, Encarnação J, Michaelakis A, Molina I,
+        Bartumeus F. <em>Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health
+        Decision-Making.</em> Manuscript under review.<br>
+        Code: <a href="https://doi.org/10.5281/zenodo.24609858">doi:10.5281/zenodo.24609858</a>.</p>
+      <h3>This site</h3>
+      <p>The site copies no estimates: each is read from its source when the page opens, so the cards show the
+        newest issue of each portal. Its code is open on <a href="https://github.com/E4Warning/vector-risk">GitHub</a>.</p>
+    </section>
+  </main>
+  <noscript><p style="max-width:40rem;margin:1rem auto;padding:0 1rem">This site needs JavaScript to read the
+    estimates.</p></noscript>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025-26 <a href="https://johnrbpalmer.com">John R.B. Palmer</a> & <a href="https://www.e4warning.eu">E4Warning Team</a>. Licensed under GNU GPL v3.</p>
-        </div>
-    </footer>
-
-    <!-- Leaflet JavaScript -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-            crossorigin=""></script>
-    
-    <!-- GeoTIFF support -->
-    <script src="https://unpkg.com/georaster@1.6.0/dist/georaster.browser.bundle.min.js"></script>
-    <script src="https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/georaster-layer-for-leaflet.min.js"></script>
-    
-    <!-- Application JavaScript -->
-    <script src="js/config.js"></script>
-    <script src="js/dataLoader.js"></script>
-    <script src="js/mapManager.js"></script>
-    <script src="js/visualization.js"></script>
-    <script src="js/app.js"></script>
+  <script src="assets/vendor/d3.min.js"></script>
+  <script src="assets/vendor/plot.umd.min.js"></script>
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
+  <script src="assets/e4w.js"></script>
+  <script src="assets/home.js"></script>
 </body>
 </html>
