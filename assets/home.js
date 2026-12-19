@@ -14,7 +14,9 @@
   };
   function placeMap(id, region) {
     const places = E.PLACES.filter((p) => p.map === region);
-    const map = E.newMap(id, { worldCopyJump: false });
+    const map = E.newMap(id, { worldCopyJump: false, zoomControl: false });
+    // zoom buttons on the right: on the left they covered the names of the places near the edge (Jamaica)
+    L.control.zoom({ position: "topright" }).addTo(map);
     E.lightTiles(map);
     for (const p of places) {
       const d = DOT[p.status];

@@ -295,13 +295,15 @@
                      (x.source === "expert" ? "Mosquito Alert's experts" : "Mosquito Alert's AI, with high confidence"))
         .addTo(map);
     }
+    // room at the foot for the map credit, which would otherwise cover the reports at the area's southern edge
+    const FRAME = { paddingTopLeft: [16, 16], paddingBottomRight: [16, 40] };
     if (shape.centre) {
-      map.fitBounds(L.latLng(shape.centre).toBounds(shape.radius_km * 2000), { padding: [10, 10] });
+      map.fitBounds(L.latLng(shape.centre).toBounds(shape.radius_km * 2000), FRAME);
       L.circle(shape.centre, { ...line, radius: shape.radius_km * 1000, dashArray: "5,5" }).addTo(map);
     } else if (shape.outline) {
       map.setView([p.lat, p.lon], 4);
       E.getJSON(E.ROOT + shape.outline).then((g) => {
-        map.fitBounds(L.geoJSON(g, { style: line, interactive: false }).addTo(map).getBounds(), { padding: [24, 24] });
+        map.fitBounds(L.geoJSON(g, { style: line, interactive: false }).addTo(map).getBounds(), FRAME);
       }).catch((err) => console.warn(err));
     }
     E.onResize(() => map.invalidateSize());
