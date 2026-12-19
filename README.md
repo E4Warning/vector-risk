@@ -39,10 +39,10 @@ assets/img/                E4Warning's logo and the funders' logos
 The pages of Jamaica, Kingston, Brazil, Rio de Janeiro and São Paulo show every Mosquito Alert report so far
 (adult mosquitoes, bites and breeding sites, identified or not). They read them from one published file per country,
 `reports_ma.csv` (the addresses are in `E.FEEDS` in `assets/e4w.js`; Jamaica's is part of its portal's data): each
-report's day, its position rounded to two decimals of a degree (about 1 km), its type, whether it has been validated
-and, for an adult, its species and who identified it. `reports_ma.json`, beside it, gives the day the reports were
-read. A country's page shows all of its reports; a city's page keeps those within its circle (25 km of the centre of
-Kingston, 40 km of the centres of Rio de Janeiro and São Paulo). Nothing is kept here.
+report's day, its position rounded to two decimals of a degree (about 1 km), its type and, for an adult mosquito, its
+species and who identified it (Mosquito Alert's experts, or its AI when it is confident). `reports_ma.json`, beside it,
+gives the day the reports were read. A country's page shows all of its reports; a city's page keeps those within its
+circle (25 km of the centre of Kingston, 40 km of the centres of Rio de Janeiro and São Paulo). Nothing is kept here.
 
 To try the pages on your own computer with other files of the same form, add `?feed=<address of the file>` to the
 page's address, or, on the home page, which reads both countries' files, `?feed-jamaica=<address>&feed-brazil=<address>`

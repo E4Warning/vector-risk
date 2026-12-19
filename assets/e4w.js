@@ -48,7 +48,7 @@
       lede: "Experimental daily estimates of the activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather. A first look, not yet for decisions. Further down, every Mosquito Alert report from Jamaica so far." },
     { id: "brazil", name: "Brazil", where: "", status: "preparation", kind: "reports", map: "americas",
       lat: -10.5, lon: -51.9, side: "right", country: true, children: ["rio-de-janeiro", "sao-paulo"],
-      feed: "brazil", bounds: [[-33.8, -74.0], [5.3, -34.8]],
+      feed: "brazil", bounds: [[-34.0, -74.2], [5.4, -34.5]],
       desc: "Mosquito Alert reports so far: adult mosquitoes, bites and breeding sites, with Rio de Janeiro and São Paulo." },
     { id: "rio-de-janeiro", name: "Rio de Janeiro", where: "Brazil", status: "preparation", kind: "reports", map: "americas",
       lat: -22.9068, lon: -43.1729, side: "right", parent: "brazil", feed: "brazil",
@@ -217,8 +217,9 @@
 
   // ---- Mosquito Alert reports, a country's file each (reports_ma.csv): every report counted, identified or not (adult
   // mosquitoes, bites and breeding sites), each with its day, its position to two decimals of a degree (about 1 km), its
-  // type, whether it has been validated, and for an adult its species and who identified it. Beside it,
-  // reports_ma.json says when the reports were read. Jamaica's are published with its portal's data. ----
+  // type, and for an adult its species and who identified it (its column "validated" only says whether that was the
+  // experts, so it is not read). Beside it, reports_ma.json says when the reports were read. Jamaica's are published
+  // with its portal's data. ----
   E.FEEDS = {
     jamaica: LABS + "jamaica-nowcast-data/data/reports_ma.csv",
     brazil: LABS + "e4warning-reports-data/data/brazil/reports_ma.csv",
@@ -233,7 +234,6 @@
     bite: { label: "Bites", one: "Bite", color: "#7570b3", shape: "triangle" },
     site: { label: "Breeding sites", one: "Breeding site", color: "#1b9e77", shape: "square" },
   };
-  const yes = (v) => v === true || /^true$/i.test(String(v));
   const has = (o, k) => k != null && Object.prototype.hasOwnProperty.call(o, k);
   function feedRows(rows) {
     // an older file of identified adults only (no types) is not this one: better to say it cannot be read than to
@@ -241,7 +241,7 @@
     if (!(rows.columns || []).includes("type")) throw new Error("the reports file has no types");
     return rows.map((r) => ({
       date: E.day(r.date), lon: +r.lon, lat: +r.lat, type: has(E.TYPES, r.type) ? r.type : null,
-      species: r.species || null, source: r.source || null, validated: yes(r.validated),
+      species: r.species || null, source: r.source || null,
     })).filter((r) => r.type && r.date && !isNaN(r.date) && isFinite(r.lon) && isFinite(r.lat))
       .sort((a, b) => a.date - b.date);
   }
@@ -265,8 +265,9 @@
       .map((t) => `${E.fmtInt(n[t])} ${(n[t] === 1 ? E.TYPES[t].one : E.TYPES[t].label).toLowerCase()}`);
     return `${E.fmtInt(rows.length)} report${rows.length === 1 ? "" : "s"}: ${parts.join(", ")}`;
   };
-  // What an adult mosquito has been identified as (nothing for a bite or a breeding site); html: names in italics,
-  // escaped. The species are those of the reports file.
+  // What an adult mosquito has been identified as, and by whom (nothing for a bite or a breeding site); html: names in
+  // italics, escaped. In the file, an adult has a species once Mosquito Alert's experts, or its AI with high
+  // confidence, have identified it; its source says which.
   E.TAXA = { albopictus: "Aedes albopictus", aegypti: "Aedes aegypti", japonicus: "Aedes japonicus",
              koreicus: "Aedes koreicus", culex: "Culex" };
   E.identification = function (r, html) {
@@ -274,7 +275,6 @@
     if (!r.species) return "Not yet identified";
     const name = has(E.TAXA, r.species) ? E.TAXA[r.species] : r.species === "other" ? null : String(r.species);
     const sp = name ? (html ? `<em>${E.esc(name)}</em>` : name) : "Another species";
-    if (!r.validated) return sp + " (not yet confirmed)";
     const by = r.source === "expert" ? "Mosquito Alert's experts" : r.source === "ai" ? "Mosquito Alert's AI" : null;
     return by ? `${sp}, identified by ${by}` : sp;
   };
