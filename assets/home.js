@@ -135,11 +135,12 @@
       E.fail(el, err, "The estimates could not be read just now");
     }
   }
-  // a place in preparation whose reports come with a portal's data (Kingston, from Jamaica's): every report so far
+  // a place in preparation: every Mosquito Alert report so far, from its country's file (a city's within its circle)
   async function fillFeed(p) {
     const el = body(p);
     try {
-      const rows = (await E.loadFeed(p.feed)).filter((r) => E.inCircle(r, p.circle));
+      const all = await E.loadFeed(p.feed);
+      const rows = p.circle ? all.filter((r) => E.inCircle(r, p.circle)) : all;
       el.innerHTML =
         `<div class="measure">Mosquito Alert reports so far</div>` +
         `<div class="count">${rows.length ? E.fmtInt(rows.length) : "None yet"}</div>` +
@@ -148,23 +149,9 @@
       E.fail(el, err, "The reports could not be read just now");
     }
   }
-  // a place in preparation: its Mosquito Alert reports so far
-  async function fillReports(p) {
-    const el = body(p);
-    try {
-      const r = await E.loadReports(p.id);
-      el.innerHTML =
-        `<div class="measure">Mosquito Alert reports so far</div>` +
-        `<div class="count">${r.reports ? E.fmtInt(r.reports) : "None yet"}</div>` +
-        `<div class="when">${r.reports ? E.reportsText(r) + " · newest " + E.fmtDay(r.last_day) : "No reports of these species here yet"}</div>`;
-    } catch (err) {
-      E.fail(el, err, "The reports could not be read just now");
-    }
-  }
   for (const p of E.PLACES) {
     if (p.kind === "nowcast") fillNowcast(p);
     else if (p.kind === "spain") fillSpain(p);
     else if (p.feed) fillFeed(p);
-    else fillReports(p);
   }
 })();

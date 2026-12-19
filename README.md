@@ -15,11 +15,10 @@ places by country and, within a country, goes from the largest area to the small
 | Greece | Attica | Operational | `attica/` | the [Attica portal](https://labs.mosquitoalert.com/attica-nowcast/) |
 | Jamaica | Jamaica | Experimental | `jamaica/` | the [Jamaica portal](https://labs.mosquitoalert.com/jamaica-nowcast/); and every Mosquito Alert report from Jamaica, from the portal's data |
 | | Kingston | In preparation | `kingston/` | the Mosquito Alert reports within 25 km of the city centre, from the Jamaica portal's data (no model estimates yet) |
-| Brazil | Brazil, Rio de Janeiro, São Paulo | In preparation | `brazil/`, `rio-de-janeiro/`, `sao-paulo/` | [Mosquito Alert](https://www.mosquitoalert.com) reports so far (no model estimates yet) |
+| Brazil | Brazil, Rio de Janeiro, São Paulo | In preparation | `brazil/`, `rio-de-janeiro/`, `sao-paulo/` | every [Mosquito Alert](https://www.mosquitoalert.com) report from Brazil so far, and those within 40 km of the two city centres (no model estimates yet) |
 
-The site copies no estimates: every page reads them from their source when it opens, so it always shows each
-portal's newest issue. Only the Mosquito Alert reports of the places in preparation in Brazil are kept here, as small
-public files.
+The site copies no estimates and no reports: every page reads them from their source when it opens, so it always
+shows each portal's newest issue and the newest reports.
 
 ## Layout
 
@@ -33,33 +32,21 @@ assets/spain.js            Spain's page: the map of municipalities or of the 1 k
 assets/e4w.css             the look (that of the portals, with E4Warning's logo)
 assets/vendor/             d3 7.9.2, Observable Plot 0.6.19 and Leaflet 1.9.4, with their licences
 assets/img/                E4Warning's logo and the funders' logos
-data/reports/<place>.json  Mosquito Alert reports of the places in preparation in Brazil (scripts/update_reports.py)
-data/geo/brazil.geojson    Brazil's outline, from Natural Earth (public domain), simplified (scripts/make_outline.py)
 ```
 
 ## The Mosquito Alert reports
 
-**Jamaica and Kingston.** The two pages read every Mosquito Alert report from Jamaica that the Jamaica portal counts
-(adult mosquitoes, bites and breeding sites, identified or not) from a file published with the portal's data,
-`data/reports_ma.csv` (set in `E.FEEDS` in `assets/e4w.js`): each report's day, its position rounded to two decimals
-of a degree (about 1 km), its type, whether it has been validated and, for an adult, its species and who identified
-it. `reports_ma.json`, beside it, gives the day the reports were read. Kingston's page keeps the reports within 25 km
-of the city centre. Nothing is kept here. To try the pages on your own computer with another file of the same form,
-add `?feed=<address of the file>` to the page's address (the public site ignores it).
+The pages of Jamaica, Kingston, Brazil, Rio de Janeiro and São Paulo show every Mosquito Alert report so far
+(adult mosquitoes, bites and breeding sites, identified or not). They read them from one published file per country,
+`reports_ma.csv` (the addresses are in `E.FEEDS` in `assets/e4w.js`; Jamaica's is part of its portal's data): each
+report's day, its position rounded to two decimals of a degree (about 1 km), its type, whether it has been validated
+and, for an adult, its species and who identified it. `reports_ma.json`, beside it, gives the day the reports were
+read. A country's page shows all of its reports; a city's page keeps those within its circle (25 km of the centre of
+Kingston, 40 km of the centres of Rio de Janeiro and São Paulo). Nothing is kept here.
 
-**Brazil, Rio de Janeiro and São Paulo.** `data/reports/<place>.json` holds the Mosquito Alert reports of *Aedes
-aegypti* and *Aedes albopictus* in Brazil and within 40 km of the centres of Rio de Janeiro and São Paulo. Kept are the
-reports that Mosquito Alert has published and whose final identification is by its experts, or by its AI with high
-confidence. Each report is kept as its day, its position rounded to three decimals of a degree (about 100 m), its
-species and whether the identification is the experts' or the AI's; nothing that identifies a report or a participant
-is kept. Each file also gives the counts, the first and newest days, and when the reports were read.
-
-To read them again (this needs a clone of the nowcast pipeline, whose downloader and access to the Mosquito Alert API
-the script uses; neither is part of this repository):
-
-```
-python3 -I scripts/update_reports.py            # options: --pipeline PATH, --end YYYY-MM-DD, --keep-raw
-```
+To try the pages on your own computer with other files of the same form, add `?feed=<address of the file>` to the
+page's address, or, on the home page, which reads both countries' files, `?feed-jamaica=<address>&feed-brazil=<address>`
+(the public site ignores both).
 
 ## Adding a place
 
@@ -68,8 +55,8 @@ python3 -I scripts/update_reports.py            # options: --pipeline PATH, --en
    region before its cities); this places it in the menu and among the home page's cards. A new country gets an
    entry of its own.
 3. Add it to `PAGES` in `scripts/make_pages.py` and run `python3 -I scripts/make_pages.py`.
-4. For a place in preparation, add it to `PLACES` in `scripts/update_reports.py` and run that script, or, if its
-   portal publishes its Mosquito Alert reports as Jamaica's does, give it a `feed`.
+4. For a place in preparation, give it its country's `feed` (a file of reports of the same form, in `E.FEEDS`) and,
+   for a city, a `circle`.
 
 ## Running it locally
 

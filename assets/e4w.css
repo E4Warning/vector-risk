@@ -155,8 +155,6 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .legend-inline .line { display: inline-block; width: 1.4rem; height: 0; border-top: 2px solid; }
 .legend-inline .line.dash { border-top-style: dashed; }
 .legend-inline .band { display: inline-block; width: 1.4rem; height: 0.7rem; border-radius: 2px; }
-.legend-inline .dot { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 1.5px solid #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
 .slot { border: 2px dashed var(--prep-edge); border-radius: 8px; padding: 0.9rem 1.1rem; background: var(--surface-2);
   max-width: 54rem; margin: 0.8rem 0; }
 .slot strong { display: block; margin-bottom: 0.2rem; }
@@ -196,8 +194,6 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .funding-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .funding-logos img { display: block; height: auto; }
 .map-legend .key { display: flex; align-items: center; gap: 0.35rem; }
-.map-legend .dot { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 1.5px solid #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
 .city-list { margin: 0.2rem 0 0.8rem; padding-left: 1.2rem; }
 .city-list li { margin: 0.15rem 0; }
 /* Spain: two maps in one frame, one shown at a time */

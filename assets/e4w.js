@@ -48,13 +48,16 @@
       lede: "Experimental daily estimates of the activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather. A first look, not yet for decisions. Further down, every Mosquito Alert report from Jamaica so far." },
     { id: "brazil", name: "Brazil", where: "", status: "preparation", kind: "reports", map: "americas",
       lat: -10.5, lon: -51.9, side: "right", country: true, children: ["rio-de-janeiro", "sao-paulo"],
-      desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus so far, with Rio de Janeiro and São Paulo." },
+      feed: "brazil", bounds: [[-33.8, -74.0], [5.3, -34.8]],
+      desc: "Mosquito Alert reports so far: adult mosquitoes, bites and breeding sites, with Rio de Janeiro and São Paulo." },
     { id: "rio-de-janeiro", name: "Rio de Janeiro", where: "Brazil", status: "preparation", kind: "reports", map: "americas",
-      lat: -22.9068, lon: -43.1729, side: "right", parent: "brazil",
-      desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus within 40 km of the city centre." },
+      lat: -22.9068, lon: -43.1729, side: "right", parent: "brazil", feed: "brazil",
+      circle: { centre: [-22.9068, -43.1729], radius_km: 40 }, area: "within 40 km of the centre of Rio de Janeiro",
+      desc: "Mosquito Alert reports from within 40 km of the city centre: adult mosquitoes, bites and breeding sites." },
     { id: "sao-paulo", name: "São Paulo", where: "Brazil", status: "preparation", kind: "reports", map: "americas",
-      lat: -23.5505, lon: -46.6333, side: "left", parent: "brazil",
-      desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus within 40 km of the city centre." },
+      lat: -23.5505, lon: -46.6333, side: "left", parent: "brazil", feed: "brazil",
+      circle: { centre: [-23.5505, -46.6333], radius_km: 40 }, area: "within 40 km of the centre of São Paulo",
+      desc: "Mosquito Alert reports from within 40 km of the city centre: adult mosquitoes, bites and breeding sites." },
     { id: "kingston", name: "Kingston", where: "Jamaica", status: "preparation", kind: "reports", map: "americas",
       lat: 17.9714, lon: -76.7930, side: "right", parent: "jamaica", feed: "jamaica", dotShift: 8,
       circle: { centre: [17.9714, -76.7930], radius_km: 25 }, area: "within 25 km of the centre of Kingston",
@@ -212,26 +215,18 @@
   E.splitRun = (rows, run) => (run ? { rows: rows.filter((r) => r.date <= run), prov: rows.filter((r) => r.date > run) }
                                    : { rows, prov: [] });
 
-  // Mosquito Alert's reports of a place in preparation (scripts/update_reports.py).
-  E.loadReports = (id) => E.getJSON(ROOT + "data/reports/" + id + ".json");
-  E.SPECIES = {
-    aegypti: { name: "Aedes aegypti", short: "Ae. aegypti", color: "#1b64be" },
-    albopictus: { name: "Aedes albopictus", short: "Ae. albopictus", color: "#e66101" },
+  // ---- Mosquito Alert reports, a country's file each (reports_ma.csv): every report counted, identified or not (adult
+  // mosquitoes, bites and breeding sites), each with its day, its position to two decimals of a degree (about 1 km), its
+  // type, whether it has been validated, and for an adult its species and who identified it. Beside it,
+  // reports_ma.json says when the reports were read. Jamaica's are published with its portal's data. ----
+  E.FEEDS = {
+    jamaica: LABS + "jamaica-nowcast-data/data/reports_ma.csv",
+    brazil: LABS + "e4warning-reports-data/data/brazil/reports_ma.csv",
   };
-  E.reportsText = function (r) {
-    if (!r.reports) return "No reports yet";
-    const parts = Object.keys(E.SPECIES).filter((s) => r.by_species[s]).map((s) => `${E.fmtInt(r.by_species[s])} <em>${E.SPECIES[s].short}</em>`);
-    return `${E.fmtInt(r.reports)} report${r.reports === 1 ? "" : "s"}: ${parts.join(", ")}`;
-  };
-
-  // ---- Mosquito Alert reports published with a portal's data (Jamaica's, data/reports_ma.csv): every report counted,
-  // identified or not (adult mosquitoes, bites and breeding sites), each with its day, its position to two decimals of
-  // a degree (about 1 km), its type, whether it has been validated, and for an adult its species and who identified
-  // it. Beside it, reports_ma.json says when the reports were read. ----
-  E.FEEDS = { jamaica: LABS + "jamaica-nowcast-data/data/reports_ma.csv" };
-  // A preview on this computer can read another file in its place: ?feed=<address> (ignored on the public site).
-  const feedOverride = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? new URLSearchParams(location.search).get("feed") : null;
-  E.feedUrl = (id) => feedOverride || E.FEEDS[id];
+  // A preview on this computer can read other files in their place (ignored on the public site): ?feed=<address> for
+  // every file, or ?feed-<id>=<address> for one (the home page reads both).
+  const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? new URLSearchParams(location.search) : null;
+  E.feedUrl = (id) => (local && (local.get("feed-" + id) || local.get("feed"))) || E.FEEDS[id];
   E.TYPES = {
     // the colours of the Jamaica portal's reports map, so a type looks the same on both sites
     adult: { label: "Adult mosquitoes", one: "Adult mosquito", color: "#d95f02", shape: "circle" },
