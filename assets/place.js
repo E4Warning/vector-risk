@@ -259,32 +259,35 @@
       : `<div><strong>No reports here yet.</strong></div>`;
   }
   // The reports on a map, each type with its own colour and shape; the legend counts them. opts: circle or bounds.
+  // On a narrow screen the legend goes under the map, where it hides no reports.
   function feedMap(id, rows, opts) {
     const map = E.newMap(id);
     E.lightTiles(map, true);
     const n = E.countTypes(rows);
-    const legend = L.control({ position: "bottomright" });
-    legend.onAdd = () => {
-      const d = L.DomUtil.create("div", "map-legend");
-      d.innerHTML = "<strong>Mosquito Alert reports</strong>" + Object.keys(E.TYPES).map((t) =>
-        `<div class="key">${E.typeIcon(t, 13)}${E.TYPES[t].label} (${E.fmtInt(n[t])})</div>`).join("");
-      return d;
-    };
-    legend.addTo(map);
+    const key = "<strong>Mosquito Alert reports</strong>" + Object.keys(E.TYPES).map((t) =>
+      `<div class="key">${E.typeIcon(t, 13)}${E.TYPES[t].label} (${E.fmtInt(n[t])})</div>`).join("");
+    if (map.getContainer().clientWidth < 560) {
+      map.getContainer().insertAdjacentHTML("afterend", `<div class="map-legend map-legend-below">${key}</div>`);
+    } else {
+      const legend = L.control({ position: "bottomright" });
+      legend.onAdd = () => { const d = L.DomUtil.create("div", "map-legend"); d.innerHTML = key; return d; };
+      legend.addTo(map);
+    }
     for (const r of rows) {                                       // oldest first, so that the newest lie on top
       const id = E.identification(r, true);
       L.marker([r.lat, r.lon], { keyboard: false, icon: L.divIcon({ className: "report-mark", html: E.typeIcon(r.type),
                                                                  iconSize: [14, 14], iconAnchor: [7, 7] }) })
         .bindTooltip(`${E.TYPES[r.type].one}<br>${E.fmtDay(r.date)}${id ? "<br>" + id : ""}`).addTo(map);
     }
-    const FRAME = { paddingTopLeft: [16, 16], paddingBottomRight: [16, 40] };
-    if (opts.circle) {
-      map.fitBounds(L.latLng(opts.circle.centre).toBounds(opts.circle.radius_km * 2000), FRAME);
+    // Fitted twice: the credits along the bottom are written once the map has a view (on a phone they take three
+    // lines), and the area then goes above them.
+    const area = opts.circle ? L.latLng(opts.circle.centre).toBounds(opts.circle.radius_km * 2000) : L.latLngBounds(opts.bounds);
+    const fit = (bottom) => map.fitBounds(area, { paddingTopLeft: [16, 16], paddingBottomRight: [16, bottom] });
+    fit(40);
+    fit(Math.max(40, map.attributionControl.getContainer().offsetHeight + 16));
+    if (opts.circle)
       L.circle(opts.circle.centre, { color: E.INK2, weight: 1.5, fill: false, interactive: false, dashArray: "5,5",
                                      radius: opts.circle.radius_km * 1000 }).addTo(map);
-    } else {
-      map.fitBounds(opts.bounds, FRAME);
-    }
     E.onResize(() => map.invalidateSize());
     return map;
   }

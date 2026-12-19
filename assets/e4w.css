@@ -178,6 +178,10 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .map-legend { background: rgba(255, 255, 255, 0.93); padding: 0.4rem 0.6rem 0.3rem; border-radius: 4px; color: var(--ink);
   font-size: 0.8rem; line-height: 1.35; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
 .map-legend svg { display: block; }
+/* on a narrow screen the reports' legend lies under the map (as Spain's), where it hides no reports */
+.map-legend-below { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; margin: 0.5rem 0 0; padding: 0;
+  background: none; box-shadow: none; border-radius: 0; font-size: 0.85rem; color: var(--ink-2); }
+.map-legend-below strong { color: var(--ink); font-weight: 600; }
 .map-20m { image-rendering: crisp-edges; image-rendering: pixelated; }
 .leaflet-tooltip { font-size: 0.85rem; }
 .ramp { display: block; width: 220px; height: 10px; border-radius: 2px; margin: 0.25rem 0 0.1rem; }
