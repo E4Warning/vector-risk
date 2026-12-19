@@ -10,6 +10,7 @@ places by country and, within a country, goes from the largest area to the small
 | Country | Place | Status | Page | Where its estimates come from |
 |---|---|---|---|---|
 | Spain | Spain (every municipality) | Operational | `spain/` | Mosquito Alert's model for Spain, [MosquitoAlertES](https://github.com/Mosquito-Alert/MosquitoAlertES), and its [daily report](https://labs.mosquitoalert.com/MosquitoAlertES/daily_report.html) |
+| | Catalonia | Operational | `catalonia/` | the [Catalonia portal](https://labs.mosquitoalert.com/catalonia-nowcast/) |
 | | Girona | Operational | `girona/` | the [Girona portal](https://labs.mosquitoalert.com/girona-nowcast/) |
 | | Barcelona | Operational | `barcelona/` | the [Barcelona portal](https://labs.mosquitoalert.com/barcelona-nowcast/) and its data files |
 | Greece | Attica | Operational | `attica/` | the [Attica portal](https://labs.mosquitoalert.com/attica-nowcast/) |

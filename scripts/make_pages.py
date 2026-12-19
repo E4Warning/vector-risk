@@ -17,6 +17,7 @@ PAGES = [
     ("barcelona", "Barcelona", "Daily estimates of the tiger mosquito in Barcelona, this season and the one before, and the street-level map of the year."),
     ("attica", "Attica", "Daily estimates of the tiger mosquito in Attica, Greece, from smart traps and the weather."),
     ("spain", "Spain", "Daily estimates of the tiger mosquito for every municipality in Spain and on a 1 km grid, from Mosquito Alert's model."),
+    ("catalonia", "Catalonia", "Daily estimates of the tiger mosquito in Catalonia, for a typical lowland town, from Barcelona's smart-trap model and the weather of six urban areas."),
     ("girona", "Girona", "Daily estimates of the tiger mosquito in Girona, from Barcelona's smart-trap model and Girona's weather."),
     ("jamaica", "Jamaica", "Experimental daily estimates of Aedes mosquitoes near Spanish Town, Jamaica, from one smart trap and the weather, and every Mosquito Alert report from Jamaica so far."),
     ("brazil", "Brazil", "Mosquito Alert reports from Brazil: adult mosquitoes, bites and breeding sites; model estimates in preparation."),

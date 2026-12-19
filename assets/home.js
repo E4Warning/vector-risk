@@ -24,7 +24,7 @@
         className: "",
         iconSize: null,
         html: `<a class="map-dot ${p.side === "left" ? "left" : ""}" href="${E.href(p)}" title="${E.esc(p.name)}: ${E.STATUS[p.status].label}"` +
-              (p.dotShift ? ` style="margin-left:${p.dotShift}px"` : "") + `>` +
+              (p.dotShift || p.dotLift ? ` style="margin-left:${p.dotShift || 0}px;margin-top:${p.dotLift || 0}px"` : "") + `>` +
               `<i style="border-color:${d.color};background:${d.fill}"></i><span>${E.esc(p.name)}</span></a>`,
       });
       L.marker([p.lat, p.lon], { icon, keyboard: false }).addTo(map);

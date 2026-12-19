@@ -19,7 +19,7 @@
   };
   E.PLACES = [
     { id: "barcelona", name: "Barcelona", where: "Catalonia, Spain", status: "operational", kind: "nowcast", map: "europe",
-      lat: 41.3874, lon: 2.1686, side: "right", tz: "Europe/Madrid", species: "tiger mosquito",
+      lat: 41.3874, lon: 2.1686, side: "right", tz: "Europe/Madrid", species: "tiger mosquito", dotLift: 7,
       portal: LABS + "barcelona-nowcast/", data: LABS + "barcelona-nowcast-data/", measures: ["catch", "presence"],
       desc: "Daily nowcast, forecasts and 20 m maps of the tiger mosquito, from Mosquito Alert reports, smart traps and conventional traps.",
       lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) across Barcelona, from Mosquito Alert citizen-science reports, smart traps and conventional traps. The city's portal also gives the estimates for each neighbourhood, street-level maps, forecasts and data downloads." },
@@ -32,8 +32,13 @@
       lat: 40.2, lon: -3.6, side: "left", tz: "Europe/Madrid", country: true, menu: "Spain (every municipality)",
       desc: "Daily estimates for every municipality in Spain from the Mosquito Alert model, with a daily report.",
       lede: "Daily estimates of the tiger mosquito (Aedes albopictus) for every municipality in Spain, and on a 1 km grid, from the Mosquito Alert model (MosquitoAlertES)." },
+    { id: "catalonia", name: "Catalonia", where: "Spain", status: "operational", kind: "nowcast", map: "europe",
+      lat: 41.8, lon: 1.5, side: "left", tz: "Europe/Madrid", species: "tiger mosquito", dotShift: -10, dotLift: -8,
+      portal: LABS + "catalonia-nowcast/", data: LABS + "catalonia-nowcast-data/", measures: ["smart_trap_catch"],
+      desc: "Barcelona's smart-trap model run with the mean weather of six urban areas of Catalonia: a typical lowland town, not any one place.",
+      lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Catalonia, from the smart-trap model of Barcelona run with the mean weather of six urban areas (Barcelona, the Vallès, Girona, Reus, Lleida and Manresa). The estimates stand for a typical lowland town, not for any one place: Lleida's inland plain and the mountains differ." },
     { id: "girona", name: "Girona", where: "Catalonia, Spain", status: "operational", kind: "nowcast", map: "europe",
-      lat: 41.9794, lon: 2.8214, side: "right", tz: "Europe/Madrid", species: "tiger mosquito",
+      lat: 41.9794, lon: 2.8214, side: "right", tz: "Europe/Madrid", species: "tiger mosquito", dotLift: -7,
       portal: LABS + "girona-nowcast/", data: LABS + "girona-nowcast-data/", measures: ["smart_trap_catch"],
       desc: "Barcelona's smart-trap model run with Girona's weather; Girona's own smart traps are not yet included.",
       lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Girona, from the smart-trap model of Barcelona run with Girona's weather. Girona's own smart traps are not yet included, so the estimates follow Girona's weather but the season's course and level are Barcelona's." },
@@ -44,6 +49,7 @@
       warning: "<strong>Experimental: do not rely on these estimates yet.</strong> They come from a single smart trap, at its current place since 27 November 2026, and the weather, and they have not been checked against other data.",
       feed: "jamaica", children: ["kingston"], bounds: [[17.68, -78.4], [18.55, -76.15]],
       dotShift: -8,              // px, on the home page's map: Spanish Town and Kingston are 18 km apart, one dot at that scale
+                                 // (dotShift moves a dot right, dotLift down: Catalonia, Girona and Barcelona likewise)
       desc: "A first look at the daily activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather, and the Mosquito Alert reports from Jamaica.",
       lede: "Experimental daily estimates of the activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather. A first look, not yet for decisions. Further down, every Mosquito Alert report from Jamaica so far." },
     { id: "brazil", name: "Brazil", where: "", status: "preparation", kind: "reports", map: "americas",
@@ -68,9 +74,9 @@
   E.menuName = (p) => p.menu || p.name;
 
   // ---- the countries, in the menu's and the home page's order; in each, its places from the largest area to the
-  // smallest (country, region, city). Catalonia, once its portal exists, goes between "spain" and "girona". ----
+  // smallest (country, region, city). ----
   E.COUNTRIES = [
-    { id: "es", name: "Spain", places: ["spain", "girona", "barcelona"] },
+    { id: "es", name: "Spain", places: ["spain", "catalonia", "girona", "barcelona"] },
     { id: "gr", name: "Greece", places: ["attica"] },
     { id: "jm", name: "Jamaica", places: ["jamaica", "kingston"] },
     { id: "br", name: "Brazil", places: ["brazil", "rio-de-janeiro", "sao-paulo"] },
