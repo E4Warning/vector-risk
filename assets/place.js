@@ -314,7 +314,7 @@
     main.innerHTML = head(`Mosquito Alert reports from ${whole ? "" : "around "}${E.esc(p.name)} so far: adult mosquitoes, ` +
         `bites and breeding sites, including those not yet identified. Model estimates will come once there are enough reports.`) +
       `<div class="stats" id="stats"><div>Loading…</div></div>` +
-      `<div id="map-reports" class="map" role="region" aria-label="Map of the Mosquito Alert reports"></div>` +
+      `<div id="map-reports" class="map${p.tall ? " map-tall" : ""}" role="region" aria-label="Map of the Mosquito Alert reports"></div>` +
       (p.area ? `<p class="sub">The area: ${E.esc(p.area)}.</p>` : "") + (whole ? "" : `<p id="context"></p>`) +
       (kids.length ? `<h2>Cities</h2><ul class="city-list">` +
         kids.map((k) => `<li><a href="${E.href(k)}">${E.esc(k.name)}</a> <span class="sub" data-count="${k.id}"></span></li>`).join("") +

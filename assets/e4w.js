@@ -48,7 +48,7 @@
       lede: "Experimental daily estimates of the activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather. A first look, not yet for decisions. Further down, every Mosquito Alert report from Jamaica so far." },
     { id: "brazil", name: "Brazil", where: "", status: "preparation", kind: "reports", map: "americas",
       lat: -10.5, lon: -51.9, side: "right", country: true, children: ["rio-de-janeiro", "sao-paulo"],
-      feed: "brazil", bounds: [[-34.0, -74.2], [5.4, -34.5]],
+      feed: "brazil", bounds: [[-34.0, -74.2], [5.4, -34.5]], tall: true,     // a tall country: a taller map
       desc: "Mosquito Alert reports so far: adult mosquitoes, bites and breeding sites, with Rio de Janeiro and São Paulo." },
     { id: "rio-de-janeiro", name: "Rio de Janeiro", where: "Brazil", status: "preparation", kind: "reports", map: "americas",
       lat: -22.9068, lon: -43.1729, side: "right", parent: "brazil", feed: "brazil",
