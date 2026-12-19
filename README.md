@@ -88,7 +88,8 @@ The site's code is under the GNU General Public License v3 (`LICENSE`).
 E4Warning has received funding from the European Union's Horizon Europe programme (grant agreement 101086640). The
 nowcasts also draw on the European Research Council's grant 853271 (Horizon 2020).
 
-## Use of AI
+## Use of AI tools
 
-Parts of this site's code were written with Claude (Anthropic), an AI assistant, under the authors' direction and
-review.
+Anthropic's Claude large language models were used, under the direction and supervision of the authors, as an
+assistant for writing and reviewing the code of this site. Its content was specified, reviewed and verified by the
+authors, who take full responsibility for it.
