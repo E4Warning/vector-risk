@@ -47,15 +47,33 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .site-nav a { color: var(--ink-2); text-decoration: none; padding: 0.2rem 0; border-bottom: 2px solid transparent; }
 .site-nav a:hover { color: var(--ink); }
 .site-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
-.place-nav { border-bottom: 1px solid var(--rule); background: var(--surface-2); }
-.place-nav ul { max-width: var(--max); margin: 0 auto; padding: 0 1rem; list-style: none; display: flex; gap: 0 1.1rem;
-  overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
-.place-nav li { flex: none; }
-.place-nav a { display: inline-block; padding: 0.45rem 0; font-size: 0.9rem; color: var(--ink-2); text-decoration: none;
-  border-bottom: 2px solid transparent; }
-.place-nav a:hover { color: var(--ink); }
-.place-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--brand); font-weight: 600; }
-.place-nav .group { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #8a8f98; padding: 0.55rem 0 0; }
+/* the places by country: a drop-down list per country on a wide screen, one grouped list on a phone; above the maps */
+.place-nav { border-bottom: 1px solid var(--rule); background: var(--surface-2); position: relative; z-index: 1100; }
+.place-nav ul { list-style: none; margin: 0; padding: 0; }
+.place-nav .country-menu { max-width: var(--max); margin: 0 auto; padding: 0 1rem; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.country { position: relative; }
+.place-nav button { font: inherit; font-size: 0.92rem; color: var(--ink-2); background: none; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0; border-bottom: 2px solid transparent; }
+.place-nav button:hover, .place-nav button[aria-expanded="true"] { color: var(--ink); }
+.country.current .country-btn { color: var(--ink); border-bottom-color: var(--brand); font-weight: 600; }
+.caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid currentColor; transition: transform 0.15s; }
+[aria-expanded="true"] > .caret { transform: rotate(180deg); }
+.place-nav .dropdown { position: absolute; top: calc(100% + 1px); left: -0.75rem; min-width: 15rem; padding: 0.3rem 0;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+.place-nav a { display: block; color: var(--ink); text-decoration: none; font-size: 0.93rem; }
+.dropdown a { padding: 0.42rem 0.9rem; border-left: 3px solid transparent; }
+.dropdown a:hover, .dropdown a:focus { background: var(--surface-2); }
+.place-nav a[aria-current="page"] { font-weight: 650; border-left-color: var(--brand); }
+.phone-menu { display: none; }
+.phone-here { color: var(--ink); font-weight: 600; }
+.phone-list { padding: 0 0 0.7rem; }
+.phone-country { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #6e7781; margin: 0.7rem 0 0.15rem; }
+.phone-list a { padding: 0.4rem 0.6rem; border-left: 3px solid transparent; }
+@media (max-width: 700px) {
+  .place-nav .country-menu { display: none; }
+  .phone-menu { display: block; padding: 0 1rem; }
+}
 @media (max-width: 640px) {
   .brand span { display: none; }
   h1 { font-size: 1.5rem; }
@@ -192,3 +210,12 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .es-layer .mapboxgl-canvas:focus { outline: none; }
 .es-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; font-size: 0.85rem; color: var(--ink-2); margin: 0.5rem 0 0; }
 .es-legend .ramp-labels { font-size: 0.8rem; }
+/* home: what the dots' colours mean, under the two maps */
+.status-key { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem;
+  font-size: 0.88rem; color: var(--ink-2); max-width: 54rem; }
+.status-key li { display: flex; align-items: baseline; gap: 0.5rem; }
+.status-key i { flex: none; display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid;
+  transform: translateY(0.1rem); }
+.status-key strong { color: var(--ink); font-weight: 600; }
+/* the marks of Mosquito Alert reports by type (Jamaica's): circle, triangle, square */
+.report-mark svg, .map-legend .key svg { display: block; flex: none; }

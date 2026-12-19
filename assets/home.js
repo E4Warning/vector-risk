@@ -1,4 +1,4 @@
-/* The home page: every place on two maps and in a card each, grouped by status; each card reads today's estimate and
+/* The home page: every place on two maps and in a card each, grouped by country; each card reads today's estimate and
    the last 30 days live from the place's portal or feed, or, for a place in preparation, its Mosquito Alert reports. */
 (function () {
   "use strict";
@@ -23,7 +23,8 @@
       const icon = L.divIcon({
         className: "",
         iconSize: null,
-        html: `<a class="map-dot ${p.side === "left" ? "left" : ""}" href="${E.href(p)}" title="${E.esc(p.name)}: ${E.STATUS[p.status].label}">` +
+        html: `<a class="map-dot ${p.side === "left" ? "left" : ""}" href="${E.href(p)}" title="${E.esc(p.name)}: ${E.STATUS[p.status].label}"` +
+              (p.dotShift ? ` style="margin-left:${p.dotShift}px"` : "") + `>` +
               `<i style="border-color:${d.color};background:${d.fill}"></i><span>${E.esc(p.name)}</span></a>`,
       });
       L.marker([p.lat, p.lon], { icon, keyboard: false }).addTo(map);
@@ -58,9 +59,22 @@
       `<div class="links"><a href="${E.href(p)}">${p.kind === "reports" ? "Map of reports" : "Details"}</a>${portal}${report}</div>`;
     return el;
   }
-  for (const status of ["operational", "experimental", "preparation"]) {
-    const box = $("cards-" + status);
-    for (const p of E.PLACES.filter((x) => x.status === status)) box.append(card(p));
+  // by country, in the menu's order; each card keeps its status
+  for (const c of E.COUNTRIES) {
+    const h = document.createElement("h2");
+    h.className = "group-title";
+    h.id = "country-" + c.id;
+    h.textContent = c.name;
+    const box = document.createElement("div");
+    box.className = "cards";
+    box.setAttribute("role", "list");
+    box.setAttribute("aria-labelledby", h.id);
+    for (const p of c.places.map(E.place).filter(Boolean)) {
+      const el = card(p);
+      el.setAttribute("role", "listitem");
+      box.append(el);
+    }
+    $("places").append(h, box);
   }
   const body = (p) => document.querySelector(`#card-${p.id} .body`);
 
@@ -83,6 +97,20 @@
       E.sparkline(el.querySelector(".spark"), w.rows, w.prov, M.color, `${p.measureLabel || M.label}, ${p.name}, the last 30 days`);
     } catch (err) {
       E.fail(el, err, "The estimates could not be read just now");
+    }
+    if (p.feed) {                                   // Jamaica: its Mosquito Alert reports too
+      try {
+        const rows = await E.loadFeed(p.feed);
+        if (rows.length) {
+          const line = document.createElement("div");
+          line.className = "when feed-line";
+          line.textContent = `Mosquito Alert reports from ${p.name} so far: ${E.fmtInt(rows.length)}, the newest on ` +
+            E.fmtDay(rows[rows.length - 1].date) + ".";
+          el.append(line);
+        }
+      } catch (err) {
+        console.warn(err);
+      }
     }
   }
   // Spain: today's mean for Spain from the Mosquito Alert model's feed
@@ -107,6 +135,19 @@
       E.fail(el, err, "The estimates could not be read just now");
     }
   }
+  // a place in preparation whose reports come with a portal's data (Kingston, from Jamaica's): every report so far
+  async function fillFeed(p) {
+    const el = body(p);
+    try {
+      const rows = (await E.loadFeed(p.feed)).filter((r) => E.inCircle(r, p.circle));
+      el.innerHTML =
+        `<div class="measure">Mosquito Alert reports so far</div>` +
+        `<div class="count">${rows.length ? E.fmtInt(rows.length) : "None yet"}</div>` +
+        `<div class="when">${rows.length ? E.typesText(rows) + " · newest " + E.fmtDay(rows[rows.length - 1].date) : "No reports here yet"}</div>`;
+    } catch (err) {
+      E.fail(el, err, "The reports could not be read just now");
+    }
+  }
   // a place in preparation: its Mosquito Alert reports so far
   async function fillReports(p) {
     const el = body(p);
@@ -123,6 +164,7 @@
   for (const p of E.PLACES) {
     if (p.kind === "nowcast") fillNowcast(p);
     else if (p.kind === "spain") fillSpain(p);
+    else if (p.feed) fillFeed(p);
     else fillReports(p);
   }
 })();

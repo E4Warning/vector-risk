@@ -38,7 +38,7 @@
       `<a class="btn ext" href="${p.portal}about.html">About the estimates</a></div>` +
       `<section class="section" aria-labelledby="today-title"><h2 id="today-title">Today</h2>` +
       `<div class="tiles" id="tiles"><p class="sub">Loading…</p></div><p class="sub" id="today-note"></p></section>` +
-      (p.id === "barcelona" ? map20Section() : slotSection()) +
+      (p.id === "barcelona" ? map20Section() : (p.feed ? feedSection() : "") + slotSection()) +
       `<section class="section" aria-labelledby="days-title"><h2 id="days-title">Day by day</h2>` +
       `<p class="sub" id="days-sub"></p>${toggle}` +
       `<div class="legend-inline" id="days-legend"></div>` +
@@ -67,6 +67,7 @@
       $("block-cur").hidden = true;
     });
     if (p.id === "barcelona") map20();
+    if (p.feed) feedForPlace();
   }
 
   // Today's estimate of each measure (the provisional day when the weather record has not reached it yet).
@@ -86,7 +87,7 @@
         E.fmtDay(nc.latest.issue_date) + "."
       : "Issued " + E.fmtDay(nc.latest.issue_date) + ".";
   }
-  const multiTitle = (m) => (p.measureLabel && m === "smart_trap_catch" ? p.measureLabel : E.MEASURES[m].label);
+  function multiTitle(m) { return p.measureLabel && m === "smart_trap_catch" ? p.measureLabel : E.MEASURES[m].label; }
 
   // This season and the one before, on the same axes, as the portal shows them: Barcelona's from their newest
   // hindcast (estimated again with the newest models) and the days issued after it; a region's as issued.
@@ -215,17 +216,106 @@
     }).catch((err) => { $("map-20m").hidden = true; E.fail($("m20-sub"), err, "The map could not be read just now"); });
   }
 
-  // ---- a region's maps: a place for them, once they are ready ----
+  // ---- a region's maps of its estimates: a place for them, once they are ready ----
   function slotSection() {
-    return `<section class="section" aria-labelledby="maps-title"><h2 id="maps-title">Maps</h2>` +
-      `<div class="slot"><strong>In preparation</strong><p>Maps of ${E.esc(p.name)} are being prepared. They will appear ` +
-      `here, and on the portal, once they are ready.</p></div></section>`;
+    return `<section class="section" aria-labelledby="maps-title"><h2 id="maps-title">Maps of the estimates</h2>` +
+      `<div class="slot"><strong>In preparation</strong><p>Maps of the estimates for ${E.esc(p.name)} are being prepared. ` +
+      `They will appear here, and on the portal, once they are ready.</p></div></section>`;
+  }
+
+  // ---- Mosquito Alert reports published with a portal's data (Jamaica's): every report so far, identified or not:
+  // adult mosquitoes, bites and breeding sites ----
+  function feedSection() {
+    const kids = (p.children || []).map(E.place).filter(Boolean);
+    return `<section class="section" aria-labelledby="feed-title"><h2 id="feed-title">Mosquito Alert reports</h2>` +
+      `<p class="sub">Every report sent from ${E.esc(p.name)} with the Mosquito Alert app so far: adult mosquitoes, ` +
+      `bites and breeding sites, including those not yet identified.` +
+      (kids.length ? " " + kids.map((k) => `<a href="${E.href(k)}">${E.esc(k.name)}</a>`).join(", ") +
+        (kids.length > 1 ? " have pages" : " has a page") + " of " + (kids.length > 1 ? "their" : "its") + " own." : "") +
+      `</p><div class="stats" id="feed-stats"><div>Loading…</div></div>` +
+      `<div id="map-feed" class="map" role="region" aria-label="Map of the Mosquito Alert reports"></div>` +
+      `<p class="note" id="feed-source"></p></section>`;
+  }
+  function feedForPlace() {
+    E.loadFeed(p.feed).then((rows) => {
+      feedStats($("feed-stats"), rows);
+      feedMap("map-feed", rows, { bounds: p.bounds });
+      $("feed-source").innerHTML = feedSource(p);
+    }).catch((err) => { $("map-feed").hidden = true; E.fail($("feed-stats"), err, "The reports could not be read just now"); });
+  }
+  function feedSource(home) {
+    return `Source: <a href="https://www.mosquitoalert.com">Mosquito Alert</a>, through the data of the ` +
+      `<a href="${home.portal}">${E.esc(home.name)} portal</a>. Every report counted, identified or not; positions ` +
+      `rounded to two decimals of a degree (about 1 km). Each report is shown on the day it was made.`;
+  }
+  function feedStats(el, rows) {
+    const n = E.countTypes(rows);
+    el.innerHTML = rows.length
+      ? `<div>Reports: <strong>${E.fmtInt(rows.length)}</strong></div>` +
+        Object.keys(E.TYPES).map((t) => `<div>${E.TYPES[t].label}: <strong>${E.fmtInt(n[t])}</strong></div>`).join("") +
+        `<div>Newest: <strong>${E.fmtDay(rows[rows.length - 1].date)}</strong></div>`
+      : `<div><strong>No reports here yet.</strong></div>`;
+  }
+  // The reports on a map, each type with its own colour and shape; the legend counts them. opts: circle or bounds.
+  function feedMap(id, rows, opts) {
+    const map = E.newMap(id);
+    E.lightTiles(map, true);
+    const n = E.countTypes(rows);
+    const legend = L.control({ position: "bottomright" });
+    legend.onAdd = () => {
+      const d = L.DomUtil.create("div", "map-legend");
+      d.innerHTML = "<strong>Mosquito Alert reports</strong>" + Object.keys(E.TYPES).map((t) =>
+        `<div class="key">${E.typeIcon(t, 13)}${E.TYPES[t].label} (${E.fmtInt(n[t])})</div>`).join("");
+      return d;
+    };
+    legend.addTo(map);
+    for (const r of rows) {                                       // oldest first, so that the newest lie on top
+      const id = E.identification(r, true);
+      L.marker([r.lat, r.lon], { keyboard: false, icon: L.divIcon({ className: "report-mark", html: E.typeIcon(r.type),
+                                                                 iconSize: [14, 14], iconAnchor: [7, 7] }) })
+        .bindTooltip(`${E.TYPES[r.type].one}<br>${E.fmtDay(r.date)}${id ? "<br>" + id : ""}`).addTo(map);
+    }
+    const FRAME = { paddingTopLeft: [16, 16], paddingBottomRight: [16, 40] };
+    if (opts.circle) {
+      map.fitBounds(L.latLng(opts.circle.centre).toBounds(opts.circle.radius_km * 2000), FRAME);
+      L.circle(opts.circle.centre, { color: E.INK2, weight: 1.5, fill: false, interactive: false, dashArray: "5,5",
+                                     radius: opts.circle.radius_km * 1000 }).addTo(map);
+    } else {
+      map.fitBounds(opts.bounds, FRAME);
+    }
+    E.onResize(() => map.invalidateSize());
+    return map;
+  }
+  function takingPart() {
+    return `<section class="section" aria-labelledby="join-title"><h2 id="join-title">Taking part</h2>` +
+      `<p>Anyone can send reports of mosquitoes, with a photo, from the free Mosquito Alert app. More reports from ` +
+      `${E.esc(p.name)} will make estimates possible here: <a class="ext" href="https://www.mosquitoalert.com">mosquitoalert.com</a>.</p>` +
+      `</section>`;
+  }
+
+  // A place in preparation whose reports come with a portal's data (Kingston, within its circle of Jamaica's reports).
+  function feedPage() {
+    const home = E.place(p.feed);
+    main.innerHTML = head(`Mosquito Alert reports from around ${E.esc(p.name)} so far: adult mosquitoes, bites and ` +
+        `breeding sites, including those not yet identified. Model estimates will come once there are enough reports.`) +
+      `<div class="stats" id="stats"><div>Loading…</div></div>` +
+      `<div id="map-reports" class="map" role="region" aria-label="Map of the Mosquito Alert reports"></div>` +
+      `<p class="sub">The area: ${E.esc(p.area)}.</p><p id="context"></p>` + takingPart() + `<p class="note" id="source"></p>`;
+    E.loadFeed(p.feed).then((all) => {
+      const rows = all.filter((r) => E.inCircle(r, p.circle));
+      feedStats($("stats"), rows);
+      feedMap("map-reports", rows, { circle: p.circle });
+      $("context").innerHTML = `In all of <a href="${E.href(home)}">${E.esc(home.name)}</a>: ` +
+        `${all.length ? E.fmtInt(all.length) : "no"} report${all.length === 1 ? "" : "s"} so far.`;
+      $("source").innerHTML = feedSource(home);
+    }).catch((err) => { $("map-reports").hidden = true; E.fail($("stats"), err, "The reports could not be read just now"); });
   }
 
   // =====================================================================================================
   // A place in preparation: its Mosquito Alert reports
   // =====================================================================================================
   function reportsPage() {
+    if (p.feed) { feedPage(); return; }
     const kids = (p.children || []).map(E.place);
     main.innerHTML = head(`Mosquito Alert reports of <em>Aedes aegypti</em> and <em>Aedes albopictus</em> ` +
         `${p.country ? "in " : "around "}${E.esc(p.name)} so far. Model estimates will come once there are enough reports.`) +
@@ -235,10 +325,7 @@
       (kids.length ? `<h2>Cities</h2><ul class="city-list">` +
         kids.map((k) => `<li><a href="${E.href(k)}">${E.esc(k.name)}</a> <span class="sub" data-count="${k.id}"></span></li>`).join("") +
         `</ul>` : "") +
-      `<section class="section" aria-labelledby="join-title"><h2 id="join-title">Taking part</h2>` +
-      `<p>Anyone can send reports of mosquitoes, with a photo, from the free Mosquito Alert app. More reports from ` +
-      `${E.esc(p.name)} will make estimates possible here: <a class="ext" href="https://www.mosquitoalert.com">mosquitoalert.com</a>.</p>` +
-      `</section><p class="note" id="source"></p>`;
+      takingPart() + `<p class="note" id="source"></p>`;
 
     E.loadReports(p.id).then((r) => {
       const map = drawReports(r);

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Mosquito Alert reports for the places still in preparation: Brazil, Rio de Janeiro, São Paulo and Kingston.
+"""Mosquito Alert reports for the places in preparation in Brazil: Brazil, Rio de Janeiro and São Paulo.
+
+(Jamaica's reports, Kingston's among them, are not pulled here: the pages read them from the Jamaica portal's
+data, every report counted, identified or not.)
 
 Pulls the reports of Aedes aegypti (Mosquito Alert's taxon 113) and Aedes albopictus (112) from the Mosquito Alert
 API with the nowcast pipeline's downloader (scripts/download_malert_internal.py in the repository
@@ -39,7 +42,6 @@ TAXA = {"113": "aegypti", "112": "albopictus"}
 # circle around a city centre (public coordinates).
 PULLS = {
     "brazil": {"lat": -14.24, "lon": -51.93, "dist_m": 2_500_000},
-    "jamaica": {"lat": 18.11, "lon": -77.30, "dist_m": 160_000},
 }
 PLACES = {
     "brazil": {"name": "Brazil", "pull": "brazil", "outline": "data/geo/brazil.geojson",
@@ -48,12 +50,9 @@ PLACES = {
                        "area": "within 40 km of the centre of Rio de Janeiro", "context": "brazil"},
     "sao-paulo": {"name": "São Paulo", "pull": "brazil", "centre": [-23.5505, -46.6333], "radius_km": 40,
                   "area": "within 40 km of the centre of São Paulo", "context": "brazil"},
-    "kingston": {"name": "Kingston", "pull": "jamaica", "centre": [17.9714, -76.7930], "radius_km": 25,
-                 "area": "within 25 km of the centre of Kingston", "context": "jamaica"},
 }
 # The country around a city, for a sentence on the city's page ("N such reports in Brazil so far").
-CONTEXT = {"brazil": {"name": "Brazil", "place": "brazil"},
-           "jamaica": {"name": "Jamaica", "pull": "jamaica"}}
+CONTEXT = {"brazil": {"name": "Brazil", "place": "brazil"}}
 RULE = ("Reports published by Mosquito Alert whose final identification is by its experts, or by its AI with high "
         "confidence; positions rounded to three decimals of a degree (about 100 m).")
 
@@ -187,8 +186,6 @@ def main():
             path, n = place_file(key, spec, kept[spec["pull"]], pulled, a.end)
             counts[key] = n
             print(f"{key}: {n} reports -> {path.relative_to(REPO)}")
-        # Jamaica as a whole: every kept report of the Jamaica pull (the circle holds no other country's land)
-        counts["jamaica"] = len(kept["jamaica"])
         for key, spec in PLACES.items():
             c = spec.get("context")
             if not c:

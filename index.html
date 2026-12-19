@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>E4Warning Vector Risk Portals: mosquito nowcasts</title>
-  <meta name="description" content="An overview of the mosquito nowcasts of the E4Warning project: daily estimates of mosquito activity for Barcelona, Girona, Attica, Jamaica and Spain, and the places in preparation.">
+  <meta name="description" content="An overview of the mosquito nowcasts of the E4Warning project: daily estimates of mosquito activity for Spain, Girona, Barcelona, Attica and Jamaica, and the places in preparation.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="assets/e4w.css">
@@ -29,25 +29,17 @@
         <div id="map-americas" class="map home-map" role="region" aria-label="Map of the places in the Americas"></div>
       </figure>
     </div>
-    <div class="map-key">
-      <span><i style="border-color:#1a7f37;background:#1a7f37"></i>Operational</span>
-      <span><i style="border-color:#b07d00;background:#e0a800"></i>Experimental</span>
-      <span><i style="border-color:#6e7781;background:#fff"></i>In preparation</span>
-    </div>
+    <ul class="status-key" aria-label="What the colours of the dots mean">
+      <li><i style="border-color:#1a7f37;background:#1a7f37"></i><span><strong>Operational</strong>: running every day;
+        public health agencies should use the place's own portal.</span></li>
+      <li><i style="border-color:#b07d00;background:#e0a800"></i><span><strong>Experimental</strong>: running every
+        day, but not yet for decisions.</span></li>
+      <li><i style="border-color:#6e7781;background:#fff"></i><span><strong>In preparation</strong>: Mosquito Alert
+        reports so far; model estimates will come once there are enough reports.</span></li>
+    </ul>
 
-    <section id="places" aria-label="Places">
-      <h2 class="group-title">Operational <span class="chip operational">Operational</span></h2>
-      <p class="sub group-sub">Running every day. Public health agencies should use the place's own portal.</p>
-      <div class="cards" id="cards-operational"></div>
-
-      <h2 class="group-title">Experimental <span class="chip experimental">Experimental</span></h2>
-      <p class="sub group-sub">Running every day, but not yet for decisions.</p>
-      <div class="cards" id="cards-experimental"></div>
-
-      <h2 class="group-title">In preparation <span class="chip preparation">In preparation</span></h2>
-      <p class="sub group-sub">Mosquito Alert reports so far; model estimates will come once there are enough reports.</p>
-      <div class="cards" id="cards-preparation"></div>
-    </section>
+    <!-- the places by country, in the order of the menu (assets/home.js) -->
+    <section id="places" aria-label="The places, by country"></section>
 
     <section id="about" class="about-block">
       <h2>About</h2>

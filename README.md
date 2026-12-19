@@ -3,21 +3,23 @@
 An overview of the mosquito nowcasts of the [E4Warning](https://www.e4warning.eu) project:
 <https://e4warning.github.io/vector-risk/>.
 
-The home page shows every place on a map and in a card: its status, today's estimate and the last 30 days, read live
-from the place's own portal. Each place also has a page of its own:
+The home page shows every place on a map and in a card, grouped by country: its status, today's estimate and the
+last 30 days, read live from the place's own portal. Each place also has a page of its own. The menu groups the
+places by country and, within a country, goes from the largest area to the smallest:
 
-| Place | Status | Page | Where its estimates come from |
-|---|---|---|---|
-| Barcelona | Operational | `barcelona/` | the [Barcelona portal](https://labs.mosquitoalert.com/barcelona-nowcast/) and its data files |
-| Attica | Operational | `attica/` | the [Attica portal](https://labs.mosquitoalert.com/attica-nowcast/) |
-| Spain | Operational | `spain/` | Mosquito Alert's model for Spain, [MosquitoAlertES](https://github.com/Mosquito-Alert/MosquitoAlertES), and its [daily report](https://labs.mosquitoalert.com/MosquitoAlertES/daily_report.html) |
-| Girona | Experimental | `girona/` | the [Girona portal](https://labs.mosquitoalert.com/girona-nowcast/) |
-| Jamaica | Experimental | `jamaica/` | the [Jamaica portal](https://labs.mosquitoalert.com/jamaica-nowcast/) |
-| Brazil, Rio de Janeiro, São Paulo, Kingston | In preparation | `brazil/`, `rio-de-janeiro/`, `sao-paulo/`, `kingston/` | [Mosquito Alert](https://www.mosquitoalert.com) reports so far (no model estimates yet) |
+| Country | Place | Status | Page | Where its estimates come from |
+|---|---|---|---|---|
+| Spain | Spain (every municipality) | Operational | `spain/` | Mosquito Alert's model for Spain, [MosquitoAlertES](https://github.com/Mosquito-Alert/MosquitoAlertES), and its [daily report](https://labs.mosquitoalert.com/MosquitoAlertES/daily_report.html) |
+| | Girona | Operational | `girona/` | the [Girona portal](https://labs.mosquitoalert.com/girona-nowcast/) |
+| | Barcelona | Operational | `barcelona/` | the [Barcelona portal](https://labs.mosquitoalert.com/barcelona-nowcast/) and its data files |
+| Greece | Attica | Operational | `attica/` | the [Attica portal](https://labs.mosquitoalert.com/attica-nowcast/) |
+| Jamaica | Jamaica | Experimental | `jamaica/` | the [Jamaica portal](https://labs.mosquitoalert.com/jamaica-nowcast/); and every Mosquito Alert report from Jamaica, from the portal's data |
+| | Kingston | In preparation | `kingston/` | the Mosquito Alert reports within 25 km of the city centre, from the Jamaica portal's data (no model estimates yet) |
+| Brazil | Brazil, Rio de Janeiro, São Paulo | In preparation | `brazil/`, `rio-de-janeiro/`, `sao-paulo/` | [Mosquito Alert](https://www.mosquitoalert.com) reports so far (no model estimates yet) |
 
 The site copies no estimates: every page reads them from their source when it opens, so it always shows each
-portal's newest issue. Only the Mosquito Alert reports of the places in preparation are kept here, as small public
-files.
+portal's newest issue. Only the Mosquito Alert reports of the places in preparation in Brazil are kept here, as small
+public files.
 
 ## Layout
 
@@ -31,14 +33,20 @@ assets/spain.js            Spain's page: the map of municipalities or of the 1 k
 assets/e4w.css             the look (that of the portals, with E4Warning's logo)
 assets/vendor/             d3 7.9.2, Observable Plot 0.6.19 and Leaflet 1.9.4, with their licences
 assets/img/                E4Warning's logo and the funders' logos
-data/reports/<place>.json  Mosquito Alert reports of the places in preparation (scripts/update_reports.py)
+data/reports/<place>.json  Mosquito Alert reports of the places in preparation in Brazil (scripts/update_reports.py)
 data/geo/brazil.geojson    Brazil's outline, from Natural Earth (public domain), simplified (scripts/make_outline.py)
 ```
 
-## The reports of the places in preparation
+## The Mosquito Alert reports
 
-`data/reports/<place>.json` holds the Mosquito Alert reports of *Aedes aegypti* and *Aedes albopictus* in Brazil,
-within 40 km of the centres of Rio de Janeiro and São Paulo, and within 25 km of the centre of Kingston. Kept are the
+**Jamaica and Kingston.** The two pages read every Mosquito Alert report from Jamaica that the Jamaica portal counts
+(adult mosquitoes, bites and breeding sites, identified or not) from a file published with the portal's data
+(`E.FEEDS` in `assets/e4w.js`); its positions are rounded to two decimals of a degree (about 1 km). Kingston's page
+keeps the reports within 25 km of the city centre. Nothing is kept here. To try the pages on your own computer with
+another file of the same form, add `?feed=<address of the file>` to the page's address (the public site ignores it).
+
+**Brazil, Rio de Janeiro and São Paulo.** `data/reports/<place>.json` holds the Mosquito Alert reports of *Aedes
+aegypti* and *Aedes albopictus* in Brazil and within 40 km of the centres of Rio de Janeiro and São Paulo. Kept are the
 reports that Mosquito Alert has published and whose final identification is by its experts, or by its AI with high
 confidence. Each report is kept as its day, its position rounded to three decimals of a degree (about 100 m), its
 species and whether the identification is the experts' or the AI's; nothing that identifies a report or a participant
@@ -54,8 +62,12 @@ python3 -I scripts/update_reports.py            # options: --pipeline PATH, --en
 ## Adding a place
 
 1. Add it to `E.PLACES` in `assets/e4w.js` (its status, where its portal and data are, its texts).
-2. Add it to `PAGES` in `scripts/make_pages.py` and run `python3 -I scripts/make_pages.py`.
-3. For a place in preparation, add it to `PLACES` in `scripts/update_reports.py` and run that script.
+2. Add it to its country in `E.COUNTRIES`, in the same file, where it falls from the largest area to the smallest (a
+   region before its cities); this places it in the menu and among the home page's cards. A new country gets an
+   entry of its own.
+3. Add it to `PAGES` in `scripts/make_pages.py` and run `python3 -I scripts/make_pages.py`.
+4. For a place in preparation, add it to `PLACES` in `scripts/update_reports.py` and run that script, or, if its
+   portal publishes its Mosquito Alert reports as Jamaica's does, give it a `feed`.
 
 ## Running it locally
 

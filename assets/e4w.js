@@ -29,10 +29,10 @@
       desc: "Daily nowcast of the tiger mosquito from the smart traps of the Benaki Phytopathological Institute and the weather.",
       lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Attica, from the smart traps of the Benaki Phytopathological Institute and the weather. The portal also gives the hour-by-hour forecast for the coming days." },
     { id: "spain", name: "Spain", where: "every municipality", status: "operational", kind: "spain", map: "europe",
-      lat: 40.2, lon: -3.6, side: "left", tz: "Europe/Madrid", country: true,
+      lat: 40.2, lon: -3.6, side: "left", tz: "Europe/Madrid", country: true, menu: "Spain (every municipality)",
       desc: "Daily estimates for every municipality in Spain from the Mosquito Alert model, with a daily report.",
       lede: "Daily estimates of the tiger mosquito (Aedes albopictus) for every municipality in Spain, and on a 1 km grid, from the Mosquito Alert model (MosquitoAlertES)." },
-    { id: "girona", name: "Girona", where: "Catalonia, Spain", status: "experimental", kind: "nowcast", map: "europe",
+    { id: "girona", name: "Girona", where: "Catalonia, Spain", status: "operational", kind: "nowcast", map: "europe",
       lat: 41.9794, lon: 2.8214, side: "right", tz: "Europe/Madrid", species: "tiger mosquito",
       portal: LABS + "girona-nowcast/", data: LABS + "girona-nowcast-data/", measures: ["smart_trap_catch"],
       desc: "Barcelona's smart-trap model run with Girona's weather; Girona's own smart traps are not yet included.",
@@ -42,8 +42,10 @@
       portal: LABS + "jamaica-nowcast/", data: LABS + "jamaica-nowcast-data/", measures: ["smart_trap_catch"],
       unit: "per day, at the smart trap", measureLabel: "Expected catch of the smart trap per day",
       warning: "<strong>Experimental: do not rely on these estimates yet.</strong> They come from a single smart trap, at its current place since 27 November 2026, and the weather, and they have not been checked against other data.",
-      desc: "A first look at the daily activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather.",
-      lede: "Experimental daily estimates of the activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather. A first look, not yet for decisions." },
+      feed: "jamaica", children: ["kingston"], bounds: [[17.68, -78.4], [18.55, -76.15]],
+      dotShift: -8,              // px, on the home page's map: Spanish Town and Kingston are 18 km apart, one dot at that scale
+      desc: "A first look at the daily activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather, and the Mosquito Alert reports from Jamaica.",
+      lede: "Experimental daily estimates of the activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather. A first look, not yet for decisions. Further down, every Mosquito Alert report from Jamaica so far." },
     { id: "brazil", name: "Brazil", where: "", status: "preparation", kind: "reports", map: "americas",
       lat: -10.5, lon: -51.9, side: "right", country: true, children: ["rio-de-janeiro", "sao-paulo"],
       desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus so far, with Rio de Janeiro and São Paulo." },
@@ -54,11 +56,23 @@
       lat: -23.5505, lon: -46.6333, side: "left", parent: "brazil",
       desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus within 40 km of the city centre." },
     { id: "kingston", name: "Kingston", where: "Jamaica", status: "preparation", kind: "reports", map: "americas",
-      lat: 17.9714, lon: -76.7930, side: "right",
-      desc: "Mosquito Alert reports of Aedes aegypti and Aedes albopictus within 25 km of the city centre." },
+      lat: 17.9714, lon: -76.7930, side: "right", parent: "jamaica", feed: "jamaica", dotShift: 8,
+      circle: { centre: [17.9714, -76.7930], radius_km: 25 }, area: "within 25 km of the centre of Kingston",
+      desc: "Mosquito Alert reports from within 25 km of the city centre: adult mosquitoes, bites and breeding sites." },
   ];
   E.place = (id) => E.PLACES.find((p) => p.id === id);
   E.href = (p) => ROOT + p.id + "/";
+  E.menuName = (p) => p.menu || p.name;
+
+  // ---- the countries, in the menu's and the home page's order; in each, its places from the largest area to the
+  // smallest (country, region, city). Catalonia, once its portal exists, goes between "spain" and "girona". ----
+  E.COUNTRIES = [
+    { id: "es", name: "Spain", places: ["spain", "girona", "barcelona"] },
+    { id: "gr", name: "Greece", places: ["attica"] },
+    { id: "jm", name: "Jamaica", places: ["jamaica", "kingston"] },
+    { id: "br", name: "Brazil", places: ["brazil", "rio-de-janeiro", "sao-paulo"] },
+  ];
+  E.countryOf = (id) => E.COUNTRIES.find((c) => c.places.includes(id));
 
   // ---- measures ----
   E.MEASURES = {
@@ -210,6 +224,70 @@
     return `${E.fmtInt(r.reports)} report${r.reports === 1 ? "" : "s"}: ${parts.join(", ")}`;
   };
 
+  // ---- Mosquito Alert reports published with a portal's data (Jamaica's): every report counted, identified or not
+  // (adult mosquitoes, bites and breeding sites), each with its day, its position to two decimals of a degree (about
+  // 1 km), its type, the identification of an adult when there is one, and whether it has been validated. ----
+  E.FEEDS = { jamaica: LABS + "jamaica-nowcast-data/data/reports.csv" };
+  // A preview on this computer can read another file in its place: ?feed=<address> (ignored on the public site).
+  const feedOverride = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? new URLSearchParams(location.search).get("feed") : null;
+  E.feedUrl = (id) => feedOverride || E.FEEDS[id];
+  E.TYPES = {
+    adult: { label: "Adult mosquitoes", one: "Adult mosquito", color: "#1b64be", shape: "circle" },
+    bite: { label: "Bites", one: "Bite", color: "#c2185b", shape: "triangle" },
+    site: { label: "Breeding sites", one: "Breeding site", color: "#1f7a3a", shape: "square" },
+  };
+  const TYPE_OF = { adult: "adult", bite: "bite", site: "site", breeding_site: "site", "breeding site": "site" };
+  const yes = (v) => v === true || v === 1 || /^(true|yes|1)$/i.test(String(v));
+  function feedRows(data) {
+    let rows = data;
+    if (data && Array.isArray(data.rows) && Array.isArray(data.columns))
+      rows = data.rows.map((x) => Object.fromEntries(data.columns.map((c, i) => [c, x[i]])));
+    else if (data && Array.isArray(data.reports)) rows = data.reports;
+    return (Array.isArray(rows) ? rows : []).map((r) => ({
+      date: E.day(r.date), lon: +r.lon, lat: +r.lat, type: TYPE_OF[String(r.type || "").toLowerCase()] || null,
+      species: r.species || null, source: r.source || null, validated: yes(r.validated),
+    })).filter((r) => r.type && r.date && !isNaN(r.date) && isFinite(r.lon) && isFinite(r.lat))
+      .sort((a, b) => a.date - b.date);
+  }
+  const feeds = {};                                             // read once per page (the home page has two cards on it)
+  E.loadFeed = function (id) {
+    const url = E.feedUrl(id);
+    return feeds[url] || (feeds[url] = (/\.json($|\?)/.test(url) ? E.getJSON(url) : E.getCSV(url)).then(feedRows));
+  };
+  E.km = function (lat1, lon1, lat2, lon2) {
+    const rad = Math.PI / 180, dp = (lat2 - lat1) * rad, dl = (lon2 - lon1) * rad;
+    const a = Math.sin(dp / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dl / 2) ** 2;
+    return 2 * 6371.0088 * Math.asin(Math.sqrt(a));
+  };
+  E.inCircle = (r, c) => E.km(r.lat, r.lon, c.centre[0], c.centre[1]) <= c.radius_km;
+  E.countTypes = (rows) => Object.fromEntries(Object.keys(E.TYPES).map((t) => [t, rows.filter((r) => r.type === t).length]));
+  E.typesText = function (rows) {
+    const n = E.countTypes(rows);
+    const parts = Object.keys(E.TYPES).filter((t) => n[t])
+      .map((t) => `${E.fmtInt(n[t])} ${(n[t] === 1 ? E.TYPES[t].one : E.TYPES[t].label).toLowerCase()}`);
+    return `${E.fmtInt(rows.length)} report${rows.length === 1 ? "" : "s"}: ${parts.join(", ")}`;
+  };
+  // What an adult mosquito has been identified as (nothing for a bite or a breeding site); html: the species in italics,
+  // and escaped.
+  E.identification = function (r, html) {
+    if (r.type !== "adult") return "";
+    const name = r.species ? (E.SPECIES[r.species] ? E.SPECIES[r.species].name : String(r.species)) : null;
+    if (!name) return "Not yet identified";
+    const sp = html ? `<em>${E.esc(name)}</em>` : name;
+    if (!r.validated) return sp + " (not yet confirmed)";
+    const by = r.source === "expert" ? "Mosquito Alert's experts" : r.source === "ai" ? "Mosquito Alert's AI" : null;
+    return by ? `${sp}, identified by ${by}` : sp;
+  };
+  // A report's mark: its type's colour and shape (circle, triangle, square), so that the types differ without colour.
+  E.typeIcon = function (t, size) {
+    const z = size || 14, h = z / 2, T = E.TYPES[t];
+    const shape = T.shape === "triangle" ? `<path d="M${h} 1.2 L${z - 1} ${z - 1.6} H1 Z"/>`
+      : T.shape === "square" ? `<rect x="2" y="2" width="${z - 4}" height="${z - 4}" rx="1"/>`
+      : `<circle cx="${h}" cy="${h}" r="${h - 1.5}"/>`;
+    return `<svg width="${z}" height="${z}" viewBox="0 0 ${z} ${z}" aria-hidden="true">` +
+      `<g fill="${T.color}" fill-opacity="0.88" stroke="#fff" stroke-width="1.5">${shape}</g></svg>`;
+  };
+
   // ---- the page's frame ----
   E.frame = function (current) {
     const head = document.createElement("header");
@@ -221,12 +299,9 @@
     const places = document.createElement("nav");
     places.className = "place-nav";
     places.setAttribute("aria-label", "Places");
-    places.innerHTML = "<ul>" + E.PLACES.map((p) =>
-      `<li><a href="${E.href(p)}"${p.id === current ? ' aria-current="page"' : ""}>${E.esc(p.name)}</a></li>`).join("") + "</ul>";
+    places.innerHTML = placeMenu(current);
     document.body.prepend(head, places);
-    const cur = places.querySelector('[aria-current="page"]');
-    if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
-    window.scrollTo(0, 0);
+    menuKeys(places);
     const foot = document.createElement("footer");
     foot.className = "site-footer";
     foot.innerHTML =
@@ -245,6 +320,48 @@
       `the information it contains.</p></div>`;
     document.body.append(foot);
   };
+  // The places by country: on a wide screen a drop-down list for each country, on a phone one button that opens the
+  // whole list, grouped by country (the CSS shows one or the other).
+  function placeMenu(current) {
+    const link = (p) => `<li><a href="${E.href(p)}"${p.id === current ? ' aria-current="page"' : ""}>${E.esc(E.menuName(p))}</a></li>`;
+    const places = (c) => c.places.map(E.place).filter(Boolean);
+    const here = E.place(current);
+    const wide = E.COUNTRIES.map((c) => `<li class="country${E.countryOf(current) === c ? " current" : ""}">` +
+      `<button type="button" class="country-btn" aria-expanded="false" aria-controls="menu-${c.id}">${E.esc(c.name)}` +
+      `<span class="caret" aria-hidden="true"></span></button>` +
+      `<ul class="dropdown" id="menu-${c.id}" hidden>${places(c).map(link).join("")}</ul></li>`).join("");
+    const phone = `<button type="button" class="phone-btn" aria-expanded="false" aria-controls="menu-phone">Places` +
+      (here ? `:<span class="phone-here">${E.esc(here.name)}</span>` : "") + `<span class="caret" aria-hidden="true"></span></button>` +
+      `<div class="phone-list" id="menu-phone" hidden>` + E.COUNTRIES.map((c) =>
+        `<p class="phone-country" id="phone-${c.id}">${E.esc(c.name)}</p><ul aria-labelledby="phone-${c.id}">` +
+        places(c).map(link).join("") + `</ul>`).join("") + `</div>`;
+    return `<ul class="country-menu">${wide}</ul><div class="phone-menu">${phone}</div>`;
+  }
+  // Keyboard and pointer: a button opens or closes its list (Enter or Space); the down arrow opens it and goes to its
+  // first place, the arrows move along it, Escape closes it and returns to its button; a click elsewhere, or moving
+  // the focus out of a list, closes it.
+  function menuKeys(nav) {
+    const buttons = [...nav.querySelectorAll("button[aria-controls]")];
+    const listOf = (b) => document.getElementById(b.getAttribute("aria-controls"));
+    const isOpen = (b) => b.getAttribute("aria-expanded") === "true";
+    const close = (b) => { b.setAttribute("aria-expanded", "false"); listOf(b).hidden = true; };
+    const open = (b) => { for (const o of buttons) if (o !== b) close(o); b.setAttribute("aria-expanded", "true"); listOf(b).hidden = false; };
+    for (const b of buttons) {
+      const box = b.parentElement, links = () => [...listOf(b).querySelectorAll("a")];
+      b.addEventListener("click", () => (isOpen(b) ? close(b) : open(b)));
+      box.addEventListener("keydown", (e) => {
+        const ls = links(), i = ls.indexOf(document.activeElement);
+        if (e.key === "Escape" && isOpen(b)) { e.preventDefault(); close(b); b.focus(); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); if (!isOpen(b)) open(b); ls[Math.min(i + 1, ls.length - 1)].focus(); }
+        else if (e.key === "ArrowUp" && i >= 0) { e.preventDefault(); if (i === 0) b.focus(); else ls[i - 1].focus(); }
+        else if ((e.key === "Home" || e.key === "End") && i >= 0) { e.preventDefault(); ls[e.key === "Home" ? 0 : ls.length - 1].focus(); }
+      });
+      box.addEventListener("focusout", (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) close(b); });
+    }
+    document.addEventListener("click", (e) => { if (!nav.contains(e.target)) for (const b of buttons) close(b); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") for (const b of buttons) if (isOpen(b)) close(b); });
+  }
+
   E.chip = (status) => `<span class="chip ${status}">${E.STATUS[status].label}</span>`;
   E.fail = function (el, err, what) {
     console.warn(err);
