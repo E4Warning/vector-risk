@@ -14,9 +14,9 @@ places by country and, within a country, goes from the largest area to the small
 | | Girona | Operational | `girona/` | the [Girona portal](https://labs.mosquitoalert.com/girona-nowcast/) |
 | | Barcelona | Operational | `barcelona/` | the [Barcelona portal](https://labs.mosquitoalert.com/barcelona-nowcast/) and its data files |
 | Greece | Attica | Operational | `attica/` | the [Attica portal](https://labs.mosquitoalert.com/attica-nowcast/) |
-| Jamaica | Jamaica | Experimental | `jamaica/` | the [Jamaica portal](https://labs.mosquitoalert.com/jamaica-nowcast/); and every Mosquito Alert report from Jamaica, from the portal's data |
-| | Kingston | In preparation | `kingston/` | the Mosquito Alert reports within 25 km of the city centre, from the Jamaica portal's data (no model estimates yet) |
-| Brazil | Brazil, Rio de Janeiro, São Paulo | In preparation | `brazil/`, `rio-de-janeiro/`, `sao-paulo/` | every [Mosquito Alert](https://www.mosquitoalert.com) report from Brazil so far, and those within 40 km of the two city centres (no model estimates yet) |
+| Jamaica | Jamaica | Gathering data | `jamaica/` | the [Jamaica portal](https://labs.mosquitoalert.com/jamaica-nowcast/); and every Mosquito Alert report from Jamaica, from the portal's data |
+| | Kingston | Gathering data | `kingston/` | the Mosquito Alert reports within 25 km of the city centre, from the Jamaica portal's data (no model estimates yet) |
+| Brazil | Brazil, Rio de Janeiro, São Paulo | Gathering data | `brazil/`, `rio-de-janeiro/`, `sao-paulo/` | every [Mosquito Alert](https://www.mosquitoalert.com) report from Brazil so far, and those within 40 km of the two city centres (no model estimates yet) |
 
 The site copies no estimates and no reports: every page reads them from their source when it opens, so it always
 shows each portal's newest issue and the newest reports.
@@ -57,7 +57,7 @@ page's address, or, on the home page, which reads both countries' files, `?feed-
    region before its cities); this places it in the menu and among the home page's cards. A new country gets an
    entry of its own.
 3. Add it to `PAGES` in `scripts/make_pages.py` and run `python3 -I scripts/make_pages.py`.
-4. For a place in preparation, give it its country's `feed` (a file of reports of the same form, in `E.FEEDS`) and,
+4. For a place without estimates yet, give it its country's `feed` (a file of reports of the same form, in `E.FEEDS`) and,
    for a city, a `circle`.
 
 ## Running it locally

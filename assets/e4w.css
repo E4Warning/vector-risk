@@ -84,9 +84,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
   padding: 0.08rem 0.55rem 0.08rem 0.45rem; border-radius: 999px; border: 1px solid; white-space: nowrap; vertical-align: 0.15rem; }
 .chip::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
 .chip.operational { color: var(--ok); background: var(--ok-tint); border-color: var(--ok-edge); }
-.chip.experimental { color: var(--exp); background: var(--exp-tint); border-color: var(--exp-edge); }
-.chip.preparation { color: var(--prep); background: var(--prep-tint); border-color: var(--prep-edge); }
-.chip.preparation::before { background: transparent; border: 2px solid currentColor; width: 0.45rem; height: 0.45rem; }
+.chip.gathering { color: var(--exp); background: var(--exp-tint); border-color: var(--exp-edge); }
 
 /* ---- buttons (links that look like buttons) ---- */
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; margin: 0.8rem 0 0.4rem; align-items: center; }

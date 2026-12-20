@@ -10,12 +10,13 @@
   const LABS = "https://labs.mosquitoalert.com/";
 
   // ---- the places ----
-  // status: operational (running every day, for use through its portal), experimental (running every day, not yet
-  // for decisions), preparation (Mosquito Alert reports only; estimates once there are enough reports).
+  // status: operational (running every day, for use through its portal), or gathering data (updated every day with
+  // first estimates or with the Mosquito Alert reports so far; more reports are needed before the estimates can support
+  // decisions). John, 20 December 2026: one word for every place that is not operational, neither "experimental" nor
+  // "in preparation".
   E.STATUS = {
     operational: { label: "Operational", text: "Running every day. Public health agencies should use the place's own portal." },
-    experimental: { label: "Experimental", text: "Running every day, but not yet for decisions." },
-    preparation: { label: "In preparation", text: "Mosquito Alert reports so far; model estimates will come once there are enough reports." },
+    gathering: { label: "Gathering data", text: "Updated every day with first estimates or the Mosquito Alert reports so far. More reports from citizen scientists are needed before the estimates can support decisions." },
   };
   E.PLACES = [
     { id: "barcelona", name: "Barcelona", where: "Catalonia, Spain", status: "operational", kind: "nowcast", map: "europe",
@@ -36,35 +37,39 @@
       lat: 41.8, lon: 1.5, side: "left", tz: "Europe/Madrid", species: "tiger mosquito", dotShift: -10, dotLift: -8,
       portal: LABS + "catalonia-nowcast/", data: LABS + "catalonia-nowcast-data/", measures: ["smart_trap_catch"],
       desc: "Barcelona's smart-trap model run with the mean weather of six urban areas of Catalonia: a typical lowland town, not any one place.",
+      maps: { text: "By municipality and at 200 m, from a model of the Mosquito Alert reports across Catalonia, on the portal:",
+              pages: [{ page: "municipalities.html", label: "Municipalities" }, { page: "map100.html", label: "200 m map" }] },
       lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Catalonia, from the smart-trap model of Barcelona run with the mean weather of six urban areas (Barcelona, the Vallès, Girona, Reus, Lleida and Manresa). The estimates stand for a typical lowland town, not for any one place: Lleida's inland plain and the mountains differ." },
     { id: "girona", name: "Girona", where: "Catalonia, Spain", status: "operational", kind: "nowcast", map: "europe",
       lat: 41.9794, lon: 2.8214, side: "right", tz: "Europe/Madrid", species: "tiger mosquito", dotLift: -7,
       portal: LABS + "girona-nowcast/", data: LABS + "girona-nowcast-data/", measures: ["smart_trap_catch"],
       desc: "Barcelona's smart-trap model run with Girona's weather; Girona's own smart traps are not yet included.",
+      maps: { text: "By municipality and at 100 m, from a model of the Mosquito Alert reports across Catalonia, on the portal:",
+              pages: [{ page: "municipalities.html", label: "Municipalities" }, { page: "map100.html", label: "100 m map" }] },
       lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Girona, from the smart-trap model of Barcelona run with Girona's weather. Girona's own smart traps are not yet included, so the estimates follow Girona's weather but the season's course and level are Barcelona's." },
-    { id: "jamaica", name: "Jamaica", where: "near Spanish Town", status: "experimental", kind: "nowcast", map: "americas",
+    { id: "jamaica", name: "Jamaica", where: "near Spanish Town", status: "gathering", kind: "nowcast", map: "americas",
       lat: 17.9911, lon: -76.9574, side: "left", tz: "America/Jamaica", species: "Aedes",
       portal: LABS + "jamaica-nowcast/", data: LABS + "jamaica-nowcast-data/", measures: ["smart_trap_catch"],
       unit: "per day, at the smart trap", measureLabel: "Expected catch of the smart trap per day",
-      warning: "<strong>Experimental: do not rely on these estimates yet.</strong> They come from a single smart trap, at its current place since 27 November 2026, and the weather, and they have not been checked against other data.",
+      warning: "<strong>Do not rely on these estimates yet.</strong> They come from a single smart trap, at its current place since 27 November 2026, and the weather, and they have not been checked against other data.",
       feed: "jamaica", children: ["kingston"], bounds: [[17.68, -78.4], [18.55, -76.15]],
       dotShift: -8,              // px, on the home page's map: Spanish Town and Kingston are 18 km apart, one dot at that scale
                                  // (dotShift moves a dot right, dotLift down: Catalonia, Girona and Barcelona likewise)
-      desc: "A first look at the daily activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather, and the Mosquito Alert reports from Jamaica.",
-      lede: "Experimental daily estimates of the activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather. A first look, not yet for decisions. Further down, every Mosquito Alert report from Jamaica so far." },
-    { id: "brazil", name: "Brazil", where: "", status: "preparation", kind: "reports", map: "americas",
+      desc: "Daily estimates of Aedes mosquitoes near Spanish Town from one smart trap and the weather, not yet for decisions, and the Mosquito Alert reports from Jamaica.",
+      lede: "Daily estimates of the activity of Aedes mosquitoes near Spanish Town, from one smart trap and the weather: not yet for decisions, until there are more data, above all more Mosquito Alert reports. Further down, every Mosquito Alert report from Jamaica so far." },
+    { id: "brazil", name: "Brazil", where: "", status: "gathering", kind: "reports", map: "americas",
       lat: -10.5, lon: -51.9, side: "right", country: true, children: ["rio-de-janeiro", "sao-paulo"],
       feed: "brazil", bounds: [[-34.0, -74.2], [5.4, -34.5]], tall: true,     // a tall country: a taller map
       desc: "Mosquito Alert reports so far: adult mosquitoes, bites and breeding sites, with Rio de Janeiro and São Paulo." },
-    { id: "rio-de-janeiro", name: "Rio de Janeiro", where: "Brazil", status: "preparation", kind: "reports", map: "americas",
+    { id: "rio-de-janeiro", name: "Rio de Janeiro", where: "Brazil", status: "gathering", kind: "reports", map: "americas",
       lat: -22.9068, lon: -43.1729, side: "right", parent: "brazil", feed: "brazil",
       circle: { centre: [-22.9068, -43.1729], radius_km: 40 }, area: "within 40 km of the centre of Rio de Janeiro",
       desc: "Mosquito Alert reports from within 40 km of the city centre: adult mosquitoes, bites and breeding sites." },
-    { id: "sao-paulo", name: "São Paulo", where: "Brazil", status: "preparation", kind: "reports", map: "americas",
+    { id: "sao-paulo", name: "São Paulo", where: "Brazil", status: "gathering", kind: "reports", map: "americas",
       lat: -23.5505, lon: -46.6333, side: "left", parent: "brazil", feed: "brazil",
       circle: { centre: [-23.5505, -46.6333], radius_km: 40 }, area: "within 40 km of the centre of São Paulo",
       desc: "Mosquito Alert reports from within 40 km of the city centre: adult mosquitoes, bites and breeding sites." },
-    { id: "kingston", name: "Kingston", where: "Jamaica", status: "preparation", kind: "reports", map: "americas",
+    { id: "kingston", name: "Kingston", where: "Jamaica", status: "gathering", kind: "reports", map: "americas",
       lat: 17.9714, lon: -76.7930, side: "right", parent: "jamaica", feed: "jamaica", dotShift: 8,
       circle: { centre: [17.9714, -76.7930], radius_km: 25 }, area: "within 25 km of the centre of Kingston",
       desc: "Mosquito Alert reports from within 25 km of the city centre: adult mosquitoes, bites and breeding sites." },

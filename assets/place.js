@@ -216,11 +216,16 @@
     }).catch((err) => { $("map-20m").hidden = true; E.fail($("m20-sub"), err, "The map could not be read just now"); });
   }
 
-  // ---- a region's maps of its estimates: a place for them, once they are ready ----
+  // ---- a region's maps of its estimates: its portal's pages where it has them (Girona and Catalonia, from 19 December
+  // 2026: their municipalities and fine maps), else a place for them, once there are enough Mosquito Alert reports ----
   function slotSection() {
-    return `<section class="section" aria-labelledby="maps-title"><h2 id="maps-title">Maps of the estimates</h2>` +
-      `<div class="slot"><strong>In preparation</strong><p>Maps of the estimates for ${E.esc(p.name)} are being prepared. ` +
-      `They will appear here, and on the portal, once they are ready.</p></div></section>`;
+    const top = `<section class="section" aria-labelledby="maps-title"><h2 id="maps-title">Maps of the estimates</h2>`;
+    if (p.maps && p.maps.pages.length)
+      return top + `<p>${p.maps.text}</p><div class="actions">` +
+        p.maps.pages.map((m) => `<a class="btn ext" href="${p.portal}${m.page}">${E.esc(m.label)}</a>`).join("") +
+        `</div></section>`;
+    return top + `<div class="slot"><strong>Gathering data</strong><p>Maps of the estimates for ${E.esc(p.name)} need more ` +
+      `Mosquito Alert reports from there. They will appear here, and on the portal, once there are enough.</p></div></section>`;
   }
 
   // ---- Mosquito Alert reports published with a portal's data (Jamaica's): every report so far, identified or not:
@@ -303,7 +308,7 @@
   }
 
   // =====================================================================================================
-  // A place in preparation: every Mosquito Alert report so far (adult mosquitoes, bites and breeding sites,
+  // A place without estimates yet: every Mosquito Alert report so far (adult mosquitoes, bites and breeding sites,
   // identified or not), from its country's file: all of a country's (Brazil), or a city's within its circle
   // (Kingston, Rio de Janeiro, São Paulo); a country's page also lists its cities, with their circles on the map.
   // =====================================================================================================

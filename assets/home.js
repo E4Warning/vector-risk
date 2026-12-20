@@ -1,5 +1,5 @@
 /* The home page: every place on two maps and in a card each, grouped by country; each card reads today's estimate and
-   the last 30 days live from the place's portal or feed, or, for a place in preparation, its Mosquito Alert reports. */
+   the last 30 days live from the place's portal or feed, or, for a place without estimates yet, its Mosquito Alert reports. */
 (function () {
   "use strict";
   const E = window.E4W;
@@ -9,8 +9,7 @@
   // ---- the two maps: Europe and the Americas; a dot per place, its status by colour and fill, its name beside it ----
   const DOT = {
     operational: { color: "#1a7f37", fill: "#1a7f37" },
-    experimental: { color: "#b07d00", fill: "#e0a800" },
-    preparation: { color: "#6e7781", fill: "#ffffff" },
+    gathering: { color: "#b07d00", fill: "#e0a800" },
   };
   function placeMap(id, region) {
     const places = E.PLACES.filter((p) => p.map === region);
@@ -135,7 +134,7 @@
       E.fail(el, err, "The estimates could not be read just now");
     }
   }
-  // a place in preparation: every Mosquito Alert report so far, from its country's file (a city's within its circle)
+  // a place without estimates yet: every Mosquito Alert report so far, from its country's file (a city's within its circle)
   async function fillFeed(p) {
     const el = body(p);
     try {
