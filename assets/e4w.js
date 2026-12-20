@@ -28,7 +28,7 @@
       lat: 37.9838, lon: 23.7275, tz: "Europe/Athens", species: "tiger mosquito",
       portal: LABS + "attica-nowcast/", data: LABS + "attica-nowcast-data/", measures: ["smart_trap_catch"],
       desc: "Daily nowcast of the tiger mosquito from the smart traps of the Benaki Phytopathological Institute and the weather.",
-      lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Attica, from the smart traps of the Benaki Phytopathological Institute and the weather. The portal also gives the hour-by-hour forecast for the coming days." },
+      lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Attica, from the smart traps of the Benaki Phytopathological Institute and the weather. The portal also gives the hour-by-hour forecast for the coming days and, on its map, the estimates across Attica, weather cell by weather cell." },
     { id: "spain", name: "Spain", where: "every municipality", status: "operational", kind: "spain", map: "europe",
       lat: 40.2, lon: -3.6, tz: "Europe/Madrid", country: true, menu: "Spain (every municipality)",
       desc: "Daily estimates for every municipality in Spain from the Mosquito Alert model, with a daily report.",
