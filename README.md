@@ -33,7 +33,7 @@ assets/spain.js            Spain's page: the map of municipalities or of the 1 k
 assets/e4w.css             the look (that of the portals, with E4Warning's logo)
 assets/geo/                the boundaries of the home page's two maps (written by scripts/make_geo.sh)
 assets/vendor/             d3 7.9.2, Observable Plot 0.6.19 and Leaflet 1.9.4, with their licences
-assets/img/                E4Warning's logo and the funders' logos
+assets/img/                E4Warning's logo and the EU's funding logo
 ```
 
 ## The Mosquito Alert reports

@@ -242,7 +242,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .stats div strong { font-variant-numeric: tabular-nums; }
 .mapboxgl-popup-content { font: 0.85rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
-/* footer: the site's line, then the funders' statement with their logos (as on the portals) */
+/* footer: the site's line, then the funding statement with its logo (E4Warning's alone: the site was made with its funding) */
 .site-footer { border-top: 1px solid var(--rule); margin-top: 2.4rem; }
 .site-footer .inner { max-width: var(--max); margin: 0 auto; padding: 1rem; font-size: 0.85rem; color: var(--ink-2); }
 .site-footer .funding { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding-top: 0; }

@@ -1,5 +1,5 @@
 /* The E4Warning showcase, shared by every page: the places and where their data are published, the formats, loading
-   the data, the page's frame (header, the places, the footer with the funders' statement) and the charts.
+   the data, the page's frame (header, the places, the footer with the funding statement) and the charts.
    Every estimate is read live from the public files of each place's portal or feed; nothing is copied here, and
    nothing is invented: when a file cannot be read, the page says so. Needs d3 and Plot (assets/vendor). */
 (function () {
@@ -320,11 +320,9 @@
       `<a href="https://github.com/E4Warning/vector-risk">GNU GPL v3</a>. © 2025–26 ` +
       `<a href="https://johnrbpalmer.com">John R.B. Palmer</a> and the E4Warning team.</div>` +
       `<div class="inner funding"><div class="funding-logos">` +
-      `<img src="${ROOT}assets/img/erc-funded-by-eu.png" width="186" height="80" alt="Funded by the European Union. European Research Council, established by the European Commission">` +
       `<img src="${ROOT}assets/img/funded-by-eu.png" width="224" height="50" alt="Funded by the European Union">` +
-      `</div><p>This project has received funding from the European Research Council (ERC) under the European Union’s ` +
-      `Horizon 2020 research and innovation programme (Grant agreement No. 853271), and from the European Union's Horizon ` +
-      `Europe programme (E4Warning, 101086640). The content of this website represents the views of the author only and is ` +
+      `</div><p>This project has received funding from the European Union's Horizon Europe programme (E4Warning, grant ` +
+      `agreement No. 101086640). The content of this website represents the views of the author only and is ` +
       `his sole responsibility. The European Commission does not accept any responsibility for the use that may be made of ` +
       `the information it contains.</p></div>`;
     document.body.append(foot);
