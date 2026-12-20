@@ -6,8 +6,9 @@
   <title>E4Warning Vector Risk Portals: mosquito nowcasts</title>
   <meta name="description" content="An overview of the mosquito nowcasts of the E4Warning project: daily estimates of mosquito activity for Spain, Catalonia, Girona, Barcelona, Attica and Jamaica, and the places gathering data for them.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
-  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="assets/e4w.css">
+  <link rel="preload" href="assets/geo/europe.json" as="fetch" crossorigin>
+  <link rel="preload" href="assets/geo/americas.json" as="fetch" crossorigin>
 </head>
 <body data-root="./" data-page="home">
   <main>
@@ -20,22 +21,33 @@
         This page is an overview.</p>
     </section>
 
+    <!-- every place drawn as the area it covers (assets/home.js, boundaries in assets/geo) -->
     <div class="home-maps">
       <figure>
-        <figcaption>Europe</figcaption>
-        <div id="map-europe" class="map home-map" role="region" aria-label="Map of the places in Europe"></div>
+        <figcaption id="cap-europe">Europe</figcaption>
+        <div id="map-europe" class="home-map" role="group" aria-labelledby="cap-europe"></div>
+        <p class="hm-credit">Boundaries: <a href="https://www.geoboundaries.org">geoBoundaries</a> (IGN, EuroGeographics)
+          and <a href="https://www.icgc.cat">ICGC</a>, CC BY 4.0; <a href="https://www.naturalearthdata.com">Natural
+          Earth</a></p>
       </figure>
       <figure>
-        <figcaption>The Americas</figcaption>
-        <div id="map-americas" class="map home-map" role="region" aria-label="Map of the places in the Americas"></div>
+        <figcaption id="cap-americas">The Americas</figcaption>
+        <div id="map-americas" class="home-map" role="group" aria-labelledby="cap-americas"></div>
+        <p class="hm-credit">Boundaries: <a href="https://www.geoboundaries.org">geoBoundaries</a> (IBGE), CC BY 3.0
+          IGO; <a href="https://www.naturalearthdata.com">Natural Earth</a></p>
       </figure>
     </div>
-    <ul class="status-key" aria-label="What the colours of the dots mean">
-      <li><i style="border-color:#1a7f37;background:#1a7f37"></i><span><strong>Operational</strong>: running every day;
-        public health agencies should use the place's own portal.</span></li>
-      <li><i style="border-color:#b07d00;background:#e0a800"></i><span><strong>Gathering data</strong>: updated
-        every day with first estimates or the Mosquito Alert reports so far; more reports from citizen scientists are
-        needed before the estimates can support decisions.</span></li>
+    <ul class="map-key" aria-label="The shades of the maps">
+      <li><i class="lv0"></i>Country</li><li><i class="lv1"></i>Region</li><li><i class="lv2"></i>Province</li><li><i class="lv3"></i>City</li>
+      <li class="map-key-note">Each area is a place with its own page: click it, or its name, to open it.</li>
+    </ul>
+
+    <ul class="status-key" aria-label="What the statuses on the cards mean">
+      <li><span class="chip operational">Operational</span><span>running every day; public health agencies should use
+        the place's own portal.</span></li>
+      <li><span class="chip gathering">Gathering data</span><span>updated every day with first estimates or the
+        Mosquito Alert reports so far; more reports from citizen scientists are needed before the estimates can
+        support decisions.</span></li>
     </ul>
 
     <!-- the places by country, in the order of the menu (assets/home.js) -->
@@ -67,7 +79,6 @@
 
   <script src="assets/vendor/d3.min.js"></script>
   <script src="assets/vendor/plot.umd.min.js"></script>
-  <script src="assets/vendor/leaflet/leaflet.js"></script>
   <script src="assets/e4w.js"></script>
   <script src="assets/home.js"></script>
 </body>

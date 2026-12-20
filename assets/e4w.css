@@ -98,11 +98,64 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 /* ---- home: the intro, the two maps, the cards ---- */
 .hero { padding: 0.6rem 0 0.2rem; }
 .hero h1 { max-width: 46rem; }
-.home-maps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin: 1rem 0 0.4rem; }
-.home-maps figure { margin: 0; }
-.home-maps figcaption { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); margin-bottom: 0.3rem; }
-.home-map { height: 330px; }
-@media (max-width: 760px) { .home-maps { grid-template-columns: 1fr; } .home-map { height: 280px; } }
+/* the two maps (assets/home.js): sea, land, and the places' areas, shaded by level from the country to the city */
+:root { --hm-sea: #f3f7fb; --hm-land: #e2e6eb; --hm-lv0: #c9def2; --hm-lv1: #8ab6e0; --hm-lv2: #4a85c1; --hm-lv3: #17406c;
+  --hm-edge0: #4f84b7; --hm-edge1: #2d6497; --hm-edge2: #1e4f80; --hm-edge3: #0b2643; }
+.home-maps { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; margin: 1.2rem 0 0; }
+.home-maps figure { margin: 0; min-width: 0; }
+.home-maps figcaption { font-size: 0.78rem; font-weight: 650; color: var(--ink-2); margin-bottom: 0.35rem;
+  text-transform: uppercase; letter-spacing: 0.08em; }
+.home-map { position: relative; width: 100%; border-radius: 10px; overflow: hidden; background: var(--hm-sea); border: 1px solid #dde4ec; }
+/* the frames' shapes before the maps are drawn (assets/home.js then sets their heights; the width stays the column's) */
+#map-europe { aspect-ratio: 1.6; }
+#map-americas { aspect-ratio: 1; }
+@media (max-width: 593px) { #map-europe { aspect-ratio: 0.9; } #map-americas { aspect-ratio: 0.667; } }
+.home-map svg { display: block; }
+.hm-sea { fill: var(--hm-sea); }
+.hm-land { fill: var(--hm-land); stroke: #cfd5dc; stroke-width: 0.5; stroke-linejoin: round; }
+.hm-area path { stroke-width: 0.8; stroke-linejoin: round; transition: fill 0.15s; }
+.hm-area.lv0 path { fill: var(--hm-lv0); stroke: var(--hm-edge0); }
+.hm-area.lv1 path { fill: var(--hm-lv1); stroke: var(--hm-edge1); }
+.hm-area.lv2 path { fill: var(--hm-lv2); stroke: var(--hm-edge2); }
+.hm-area.lv3 path { fill: var(--hm-lv3); stroke: var(--hm-edge3); }
+.hm-area.hm-circle path { fill-opacity: 0.5; stroke-width: 1.1; }
+.hm-area.lv0.hot path { fill: #b3d1ee; }
+.hm-area.lv1.hot path { fill: #6fa4d8; }
+.hm-area.lv2.hot path { fill: #336fae; }
+.hm-area.lv3.hot path { fill: #0d2f55; }
+.hm-area.hm-circle.hot path { fill-opacity: 0.75; }
+.hm-locator { fill: none; stroke: #33475b; stroke-width: 1; }
+.hm-leaders line { stroke: #6d7f91; stroke-width: 0.8; }
+.hm-panel-bg { fill: var(--hm-sea); }
+.hm-panel-edge { fill: none; stroke: #b9c5d1; stroke-width: 1; }
+.hm-hl path { fill: none; stroke: none; pointer-events: none; }
+.hm-hl path.hot { stroke: #0a1c2e; stroke-width: 2; }
+.hm-names a { cursor: pointer; }
+.hm-names text, .hm-ctx text, .hm-scale text { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.hm-names text { font-size: 13px; font-weight: 650; fill: var(--ink); }
+.hm-names .lv0 text { font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; fill: #1d3a57; }
+.hm-names a:hover text, .hm-names a.hot text, .hm-names a:focus-visible text { fill: var(--link); text-decoration: underline;
+  text-decoration-thickness: 1.5px; }
+.hm-names a:focus { outline: none; }
+.hm-t-country { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; fill: #8a949e; }
+.hm-t-ctx { font-size: 10.5px; fill: #7d8994; }
+.hm-t-sea { font-size: 11px; font-style: italic; letter-spacing: 0.02em; fill: #87a2bb; }
+.hm-scale path { fill: none; stroke: #4d5b69; stroke-width: 1; }
+.hm-scale text { font-size: 10px; fill: #4d5b69; }
+.hm-credit { margin: 0.25rem 0 0; font-size: 0.7rem; line-height: 1.4; color: #6e7781; text-align: right; }
+.hm-credit a { color: inherit; }
+.hm-error { padding: 1rem; }
+.map-key { list-style: none; margin: 0.55rem 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.3rem 1rem; font-size: 0.85rem; color: var(--ink-2); }
+.map-key li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.map-key i { width: 0.95rem; height: 0.7rem; border-radius: 2px; border: 1px solid; }
+.map-key .lv0 { background: var(--hm-lv0); border-color: var(--hm-edge0); }
+.map-key .lv1 { background: var(--hm-lv1); border-color: var(--hm-edge1); }
+.map-key .lv2 { background: var(--hm-lv2); border-color: var(--hm-edge2); }
+.map-key .lv3 { background: var(--hm-lv3); border-color: var(--hm-edge3); }
+.map-key .map-key-note { flex: 1 1 18rem; }
+/* one above the other: the Americas, a square map, no wider than 600 px */
+@media (max-width: 1000px) { .home-maps { grid-template-columns: 1fr; } .home-maps figure + figure { max-width: 600px; } }
 .group-title { font-size: 1.1rem; margin: 1.8rem 0 0.2rem; display: flex; align-items: center; gap: 0.6rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: 0.9rem; }
 .card { border: 1px solid var(--rule); border-radius: 8px; padding: 0.85rem 1rem 0.8rem; display: flex; flex-direction: column;
@@ -205,12 +258,10 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .es-layer .mapboxgl-canvas:focus { outline: none; }
 .es-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; font-size: 0.85rem; color: var(--ink-2); margin: 0.5rem 0 0; }
 .es-legend .ramp-labels { font-size: 0.8rem; }
-/* home: what the dots' colours mean, under the two maps */
-.status-key { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem;
+/* home: what the statuses on the cards mean, above the cards */
+.status-key { list-style: none; margin: 1.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem;
   font-size: 0.88rem; color: var(--ink-2); max-width: 54rem; }
-.status-key li { display: flex; align-items: baseline; gap: 0.5rem; }
-.status-key i { flex: none; display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid;
-  transform: translateY(0.1rem); }
-.status-key strong { color: var(--ink); font-weight: 600; }
+.status-key li { display: flex; align-items: baseline; gap: 0.55rem; }
+.status-key .chip { flex: none; vertical-align: 0; }
 /* the marks of Mosquito Alert reports by type (Jamaica's): circle, triangle, square */
 .report-mark svg, .map-legend .key svg { display: block; flex: none; }

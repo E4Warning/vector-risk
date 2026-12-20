@@ -3,9 +3,9 @@
 An overview of the mosquito nowcasts of the [E4Warning](https://www.e4warning.eu) project:
 <https://e4warning.github.io/vector-risk/>.
 
-The home page shows every place on a map and in a card, grouped by country: its status, today's estimate and the
-last 30 days, read live from the place's own portal. Each place also has a page of its own. The menu groups the
-places by country and, within a country, goes from the largest area to the smallest:
+The home page shows every place on a map, drawn as the area it covers, and in a card, grouped by country: its
+status, today's estimate and the last 30 days, read live from the place's own portal. Each place also has a page of
+its own. The menu groups the places by country and, within a country, goes from the largest area to the smallest:
 
 | Country | Place | Status | Page | Where its estimates come from |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@ assets/home.js             the home page: the two maps and the cards
 assets/place.js            a place's page: its estimates, or its Mosquito Alert reports
 assets/spain.js            Spain's page: the map of municipalities or of the 1 km grid, and the daily series
 assets/e4w.css             the look (that of the portals, with E4Warning's logo)
+assets/geo/                the boundaries of the home page's two maps (written by scripts/make_geo.sh)
 assets/vendor/             d3 7.9.2, Observable Plot 0.6.19 and Leaflet 1.9.4, with their licences
 assets/img/                E4Warning's logo and the funders' logos
 ```
@@ -50,6 +51,34 @@ To try the pages on your own computer with other files of the same form, add `?f
 page's address, or, on the home page, which reads both countries' files, `?feed-jamaica=<address>&feed-brazil=<address>`
 (the public site ignores both).
 
+## The home page's maps
+
+The two maps, Europe and the Americas, draw each place as the area it covers, at its real size (equal-area
+projections): Spain, with the Balearic and Canary Islands, Ceuta and Melilla; Catalonia; the province of Girona; the
+municipality of Barcelona; Attica; the island of Jamaica; Brazil; and, for the cities defined by a circle, the circle
+(`circle` in `E.PLACES`: Kingston, 25 km; Rio de Janeiro and São Paulo, 40 km). The shade deepens from the country to
+the city. The areas too small to find at a map's scale are drawn again, larger, in panels joined to where they are
+(Catalonia with Girona and Barcelona; Jamaica with Kingston; Rio de Janeiro and São Paulo). Each area and its name
+link to the place's page. `assets/home.js` draws the maps with d3, from the boundaries in `assets/geo/` (TopoJSON,
+about 170 KB for both maps), which `scripts/make_geo.sh` simplifies for these scales with
+[mapshaper](https://github.com/mbloch/mapshaper) 0.6.121 from:
+
+- Spain: [geoBoundaries](https://www.geoboundaries.org)' outline of Spain (ADM0, from the Instituto Geográfico
+  Nacional; CC BY 4.0).
+- Catalonia, the province of Girona and Barcelona: the municipalities of the Institut Cartogràfic i Geològic de
+  Catalunya ([ICGC](https://www.icgc.cat); CC BY 4.0), as the Catalonia portal publishes them
+  (`data/geo/municipalities.geojson` in its data), merged.
+- Attica: the Attica portal's outline (`data/geo/area.geojson` in its data): geoBoundaries' Attica (ADM1 of Greece,
+  from EuroGeographics; CC BY 4.0), without Kythira and Antikythera.
+- Brazil: geoBoundaries' outline of Brazil (ADM0, from the Instituto Brasileiro de Geografia e Estatística; CC BY 3.0
+  IGO).
+- Jamaica, and the land around the places: [Natural Earth](https://www.naturalearthdata.com)'s countries at 1:10m
+  and 1:50m (version 5.1.2; public domain). geoBoundaries' outline of Jamaica is traced from a raster map, so
+  Natural Earth's is used.
+
+Each map credits its sources below it. To change a place's area or a panel, change the script's sources or its
+boxes and `MAPS` in `assets/home.js` together, and run `scripts/make_geo.sh <directory with the sources>`.
+
 ## Adding a place
 
 1. Add it to `E.PLACES` in `assets/e4w.js` (its status, where its portal and data are, its texts).
@@ -59,6 +88,8 @@ page's address, or, on the home page, which reads both countries' files, `?feed-
 3. Add it to `PAGES` in `scripts/make_pages.py` and run `python3 -I scripts/make_pages.py`.
 4. For a place without estimates yet, give it its country's `feed` (a file of reports of the same form, in `E.FEEDS`) and,
    for a city, a `circle`.
+5. Draw it on the home page's maps: its area in `assets/geo/` (`scripts/make_geo.sh`) or its `circle`, and its entry in
+   `AREAS` and `MAPS` in `assets/home.js`.
 
 ## Running it locally
 
@@ -77,8 +108,9 @@ and open <http://localhost:8000/>. Pushing to `main` publishes the site on GitHu
   municipalities), [chroma.js](https://gka.github.io/chroma.js/) 2.4.2, and
   [georaster](https://github.com/GeoTIFF/georaster) 1.6.0 with
   [georaster-layer-for-leaflet](https://github.com/GeoTIFF/georaster-layer-for-leaflet) 3.10.0, from their CDNs.
-- Background maps: Esri's light grey map and world imagery; for Barcelona, the grey map of the Institut Cartogràfic i
-  Geològic de Catalunya.
+- The home page's maps: boundaries from geoBoundaries, the ICGC and Natural Earth (see above).
+- Background maps of the places' pages: Esri's light grey map and world imagery; for Barcelona, the grey map of the
+  Institut Cartogràfic i Geològic de Catalunya.
 - Estimates: those of each portal or feed, under their own terms (the Barcelona portal's data are under CC BY 4.0). Reports:
   Mosquito Alert.
 
