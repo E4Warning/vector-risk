@@ -228,13 +228,14 @@
       `Mosquito Alert reports from there. They will appear here, and on the portal, once there are enough.</p></div></section>`;
   }
 
-  // ---- Mosquito Alert reports published with a portal's data (Jamaica's): every report so far, identified or not:
-  // adult mosquitoes, bites and breeding sites ----
+  // ---- Mosquito Alert reports published with a portal's data (Jamaica's; the Brazilian cities', within their circles):
+  // every report so far, identified or not: adult mosquitoes, bites and breeding sites ----
   function feedSection() {
     const kids = (p.children || []).map(E.place).filter(Boolean);
     return `<section class="section" aria-labelledby="feed-title"><h2 id="feed-title">Mosquito Alert reports</h2>` +
-      `<p class="sub">Every report sent from ${E.esc(p.name)} with the Mosquito Alert app so far: adult mosquitoes, ` +
-      `bites and breeding sites, including those not yet identified.` +
+      `<p class="sub">Every report sent from ${p.circle ? "around " : ""}${E.esc(p.name)} with the Mosquito Alert app so ` +
+      `far: adult mosquitoes, bites and breeding sites, including those not yet identified.` +
+      (p.area ? ` The area: ${E.esc(p.area)}.` : "") +
       (kids.length ? " " + kids.map((k) => `<a href="${E.href(k)}">${E.esc(k.name)}</a>`).join(", ") +
         (kids.length > 1 ? " have pages" : " has a page") + " of " + (kids.length > 1 ? "their" : "its") + " own." : "") +
       `</p><div class="stats" id="feed-stats"><div>Loading…</div></div>` +
@@ -242,9 +243,10 @@
       `<p class="note" id="feed-source"></p></section>`;
   }
   function feedForPlace() {
-    Promise.all([E.loadFeed(p.feed), E.loadFeedInfo(p.feed)]).then(([rows, info]) => {
+    Promise.all([E.loadFeed(p.feed), E.loadFeedInfo(p.feed)]).then(([all, info]) => {
+      const rows = p.circle ? all.filter((r) => E.inCircle(r, p.circle)) : all;
       feedStats($("feed-stats"), rows);
-      feedMap("map-feed", rows, { bounds: p.bounds });
+      feedMap("map-feed", rows, p.circle ? { circle: p.circle } : { bounds: p.bounds });
       $("feed-source").innerHTML = feedSource(p, info);
     }).catch((err) => { $("map-feed").hidden = true; E.fail($("feed-stats"), err, "The reports could not be read just now"); });
   }
@@ -316,8 +318,9 @@
     const home = E.place(p.feed);                       // the place whose file it is: the country
     const whole = !p.circle;
     const kids = (p.children || []).map(E.place).filter(Boolean);
-    main.innerHTML = head(`Mosquito Alert reports from ${whole ? "" : "around "}${E.esc(p.name)} so far: adult mosquitoes, ` +
-        `bites and breeding sites, including those not yet identified. Model estimates will come once there are enough reports.`) +
+    // a place's own lede when it has one (Brazil, whose cities have first estimates: 21 December 2026)
+    main.innerHTML = head(p.lede || `Mosquito Alert reports from ${whole ? "" : "around "}${E.esc(p.name)} so far: adult ` +
+        `mosquitoes, bites and breeding sites, including those not yet identified. Model estimates will come once there are enough reports.`) +
       `<div class="stats" id="stats"><div>Loading…</div></div>` +
       `<div id="map-reports" class="map${p.tall ? " map-tall" : ""}" role="region" aria-label="Map of the Mosquito Alert reports"></div>` +
       (p.area ? `<p class="sub">The area: ${E.esc(p.area)}.</p>` : "") + (whole ? "" : `<p id="context"></p>`) +

@@ -25,6 +25,7 @@
     jamaica: { level: 0, what: "the whole island" },
     kingston: { level: 3 },
     brazil: { level: 0, what: "the whole country" },
+    brasilia: { level: 3 },
     "rio-de-janeiro": { level: 3 },
     "sao-paulo": { level: 3 },
   };
@@ -67,7 +68,7 @@
       id: "americas", file: "assets/geo/americas.json", el: "map-americas",
       projection: () => d3.geoAzimuthalEqualArea().rotate([56, 7]),
       fit: [[-80.2, 19.8], [-74.0, 5.3], [-34.8, -7.2], [-53.4, -33.75], [-70.0, -33.75]],   // Jamaica and Brazil
-      draw: ["brazil", "jamaica", "kingston", "rio-de-janeiro", "sao-paulo"],
+      draw: ["brazil", "jamaica", "kingston", "brasilia", "rio-de-janeiro", "sao-paulo"],
       insets: [
         { id: "jam", centre: [-77.3, 18.1], fit: [[-78.4, 17.45], [-76.18, 18.53]], scale: "left",
           draw: ["jamaica", "kingston"] },
@@ -82,6 +83,7 @@
         { name: "jamaica", inset: "jam", ll: [-77.65, 18.25] },
         { name: "kingston", inset: "jam", ll: [-76.79, 17.58] },
         { name: "brazil", ll: [-51.5, -10.0] },
+        { name: "brasilia", ll: [-47.88, -15.2], dy: -6 },
         { name: "rio-de-janeiro", inset: "rs", ll: [-42.78, -22.5], dy: -6, anchor: "end" },
         { name: "sao-paulo", inset: "rs", ll: [-46.63, -23.98], dy: 10 },
         { text: "Caribbean Sea", ll: [-70.5, 14.6], cls: "sea" },
@@ -340,13 +342,14 @@
     } catch (err) {
       E.fail(el, err, "The estimates could not be read just now");
     }
-    if (p.feed) {                                   // Jamaica: its Mosquito Alert reports too
+    if (p.feed) {                                   // Jamaica, the Brazilian cities: their Mosquito Alert reports too
       try {
-        const rows = await E.loadFeed(p.feed);
+        const all = await E.loadFeed(p.feed);
+        const rows = p.circle ? all.filter((r) => E.inCircle(r, p.circle)) : all;
         if (rows.length) {
           const line = document.createElement("div");
           line.className = "when feed-line";
-          line.textContent = `Mosquito Alert reports from ${p.name} so far: ${E.fmtInt(rows.length)}, the newest on ` +
+          line.textContent = `Mosquito Alert reports from ${p.circle ? "around " : ""}${p.name} so far: ${E.fmtInt(rows.length)}, the newest on ` +
             E.fmtDay(rows[rows.length - 1].date) + ".";
           el.append(line);
         }

@@ -16,7 +16,8 @@ its own. The menu groups the places by country and, within a country, goes from 
 | Greece | Attica | Operational | `attica/` | the [Attica portal](https://labs.mosquitoalert.com/attica-nowcast/) |
 | Jamaica | Jamaica | Gathering data | `jamaica/` | the [Jamaica portal](https://labs.mosquitoalert.com/jamaica-nowcast/); and every Mosquito Alert report from Jamaica, from the portal's data |
 | | Kingston | Gathering data | `kingston/` | the Mosquito Alert reports within 25 km of the city centre, from the Jamaica portal's data (no model estimates yet) |
-| Brazil | Brazil, Rio de Janeiro, São Paulo | Gathering data | `brazil/`, `rio-de-janeiro/`, `sao-paulo/` | every [Mosquito Alert](https://www.mosquitoalert.com) report from Brazil so far, and those within 40 km of the two city centres (no model estimates yet) |
+| Brazil | Brazil | Gathering data | `brazil/` | every [Mosquito Alert](https://www.mosquitoalert.com) report from Brazil so far (no model estimates yet) |
+| | Brasília, Rio de Janeiro, São Paulo | Gathering data | `brasilia/`, `rio-de-janeiro/`, `sao-paulo/` | the cities' portals ([Brasília](https://labs.mosquitoalert.com/brasilia-nowcast/), [Rio de Janeiro](https://labs.mosquitoalert.com/rio-de-janeiro-nowcast/), [São Paulo](https://labs.mosquitoalert.com/sao-paulo-nowcast/)); and the Mosquito Alert reports within 40 km of each city centre, from the portal's data |
 
 The site copies no estimates and no reports: every page reads them from their source when it opens, so it always
 shows each portal's newest issue and the newest reports.
@@ -38,25 +39,27 @@ assets/img/                E4Warning's logo and the EU's funding logo
 
 ## The Mosquito Alert reports
 
-The pages of Jamaica, Kingston, Brazil, Rio de Janeiro and São Paulo show every Mosquito Alert report so far (adult
-mosquitoes, bites and breeding sites, identified or not). They read them from one published file per country,
-`reports_ma.csv` (the addresses are in `E.FEEDS` in `assets/e4w.js`; Jamaica's is part of its portal's data): each
-report's day, its position, its type and, for an adult mosquito, its species and who identified it (Mosquito Alert's
-experts, or its AI when it is confident). `reports_ma.json`, beside it, gives the day the reports were read and the
-decimals of the positions, which the pages repeat; they round nothing themselves and show no photos. A country's page
-shows all of its reports; a city's page keeps those within its circle (25 km of the centre of Kingston, 40 km of the
-centres of Rio de Janeiro and São Paulo). Nothing is kept here.
+The pages of Jamaica, Kingston, Brazil, Brasília, Rio de Janeiro and São Paulo show every Mosquito Alert report so far
+(adult mosquitoes, bites and breeding sites, identified or not). They read them from a published file,
+`reports_ma.csv` (the addresses are in `E.FEEDS` in `assets/e4w.js`): one for Brazil as a whole, and the portals' own
+for Jamaica and for each Brazilian city (the reports within 40 km of its centre). Each file gives each report's day,
+its position, its type and, for an adult mosquito, its species and who identified it (Mosquito Alert's experts, or its
+AI when it is confident). `reports_ma.json`, beside it, gives the day the reports were read and the decimals of the
+positions, which the pages repeat; they round nothing themselves and show no photos. A country's page shows all of its
+reports; a city's page keeps those within its circle (25 km of the centre of Kingston, 40 km of the centres of
+Brasília, Rio de Janeiro and São Paulo). Nothing is kept here.
 
 To try the pages on your own computer with other files of the same form, add `?feed=<address of the file>` to the
-page's address, or, on the home page, which reads both countries' files, `?feed-jamaica=<address>&feed-brazil=<address>`
-(the public site ignores both).
+page's address, or, on the home page, which reads both countries' files, `?feed-jamaica=<address>&feed-brazil=<address>`;
+and, for a portal's estimates, `?data-<place>=<address of the folder that holds data/>` (the public site ignores all
+three).
 
 ## The home page's maps
 
 The two maps, Europe and the Americas, draw each place as the area it covers, at its real size (equal-area
 projections): Spain, with the Balearic and Canary Islands, Ceuta and Melilla; Catalonia; the province of Girona; the
 municipality of Barcelona; Attica; the island of Jamaica; Brazil; and, for the cities defined by a circle, the circle
-(`circle` in `E.PLACES`: Kingston, 25 km; Rio de Janeiro and São Paulo, 40 km). The shade deepens from the country to
+(`circle` in `E.PLACES`: Kingston, 25 km; Brasília, Rio de Janeiro and São Paulo, 40 km). The shade deepens from the country to
 the city. The areas too small to find at a map's scale are drawn again, larger, in panels joined to where they are
 (Catalonia with Girona and Barcelona; Jamaica with Kingston; Rio de Janeiro and São Paulo). Each area and its name
 link to the place's page. `assets/home.js` draws the maps with d3, from the boundaries in `assets/geo/` (TopoJSON,

@@ -56,17 +56,34 @@
       desc: "Daily estimates of Aedes mosquitoes from one smart trap near Spanish Town and the weather, and a map of the whole island by weather cell, not yet for decisions; and the Mosquito Alert reports from Jamaica.",
       lede: "Daily estimates of the activity of Aedes mosquitoes from one smart trap near Spanish Town and the weather, and, on the portal's map, across the whole island, weather cell by weather cell: not yet for decisions, until there are more data, above all more Mosquito Alert reports. Further down, every Mosquito Alert report from Jamaica so far." },
     { id: "brazil", name: "Brazil", where: "", status: "gathering", kind: "reports", map: "americas",
-      lat: -10.5, lon: -51.9, country: true, children: ["rio-de-janeiro", "sao-paulo"],
+      lat: -10.5, lon: -51.9, country: true, children: ["brasilia", "rio-de-janeiro", "sao-paulo"],
       feed: "brazil", bounds: [[-34.0, -74.2], [5.4, -34.5]], tall: true,     // a tall country: a taller map
-      desc: "Mosquito Alert reports so far: adult mosquitoes, bites and breeding sites, with Rio de Janeiro and São Paulo." },
-    { id: "rio-de-janeiro", name: "Rio de Janeiro", where: "Brazil", status: "gathering", kind: "reports", map: "americas",
-      lat: -22.9068, lon: -43.1729, parent: "brazil", feed: "brazil",
-      circle: { centre: [-22.9068, -43.1729], radius_km: 40 }, area: "within 40 km of the centre of Rio de Janeiro",
-      desc: "Mosquito Alert reports from within 40 km of the city centre: adult mosquitoes, bites and breeding sites." },
-    { id: "sao-paulo", name: "São Paulo", where: "Brazil", status: "gathering", kind: "reports", map: "americas",
-      lat: -23.5505, lon: -46.6333, parent: "brazil", feed: "brazil",
-      circle: { centre: [-23.5505, -46.6333], radius_km: 40 }, area: "within 40 km of the centre of São Paulo",
-      desc: "Mosquito Alert reports from within 40 km of the city centre: adult mosquitoes, bites and breeding sites." },
+      desc: "Mosquito Alert reports so far: adult mosquitoes, bites and breeding sites, with first estimates for Brasília, Rio de Janeiro and São Paulo.",
+      lede: "Mosquito Alert reports from Brazil so far: adult mosquitoes, bites and breeding sites, including those not yet identified. Brasília, Rio de Janeiro and São Paulo have first daily estimates, on their own pages; estimates of mosquito populations and activity levels place by place will come once there are enough reports." },
+    { id: "brasilia", name: "Brasília", where: "Brazil", status: "gathering", kind: "nowcast", map: "americas",
+      lat: -15.7939, lon: -47.8828, tz: "America/Sao_Paulo", species: "Aedes", parent: "brazil",
+      portal: LABS + "brasilia-nowcast/", data: LABS + "brasilia-nowcast-data/", measures: ["smart_trap_catch"],
+      unit: "per day, one smart trap", measureLabel: "Expected catch of a smart trap per day",
+      warning: "<strong>Do not rely on these estimates yet.</strong> No smart trap runs in the city now: the model comes from two traps that stayed a few months at a time in São Paulo, Santos, Brasília and Rio de Janeiro between 2021 and 2023, and the estimates have not been checked against other data.",
+      feed: "brasilia", circle: { centre: [-15.7939, -47.8828], radius_km: 40 }, area: "within 40 km of the centre of Brasília",
+      desc: "First daily estimates of Aedes mosquitoes from the weather and two smart traps that ran in four Brazilian cities in 2021-2023, with a map by weather cell, not yet for decisions; and the Mosquito Alert reports from around Brasília.",
+      lede: "First daily estimates of the activity of Aedes mosquitoes in Brasília, from the weather and a model of the counts of two smart traps that ran in São Paulo, Santos, Brasília and Rio de Janeiro between 2021 and 2023, and, on the portal's map, within 40 km of the centre, weather cell by weather cell: not yet for decisions, until there are more data. Further down, every Mosquito Alert report from around Brasília so far." },
+    { id: "rio-de-janeiro", name: "Rio de Janeiro", where: "Brazil", status: "gathering", kind: "nowcast", map: "americas",
+      lat: -22.9068, lon: -43.1729, tz: "America/Sao_Paulo", species: "Aedes", parent: "brazil",
+      portal: LABS + "rio-de-janeiro-nowcast/", data: LABS + "rio-de-janeiro-nowcast-data/", measures: ["smart_trap_catch"],
+      unit: "per day, one smart trap", measureLabel: "Expected catch of a smart trap per day",
+      warning: "<strong>Do not rely on these estimates yet.</strong> No smart trap runs in the city now: the model comes from two traps that stayed a few months at a time in São Paulo, Santos, Brasília and Rio de Janeiro between 2021 and 2023, and the estimates have not been checked against other data.",
+      feed: "rio-de-janeiro", circle: { centre: [-22.9068, -43.1729], radius_km: 40 }, area: "within 40 km of the centre of Rio de Janeiro",
+      desc: "First daily estimates of Aedes mosquitoes from the weather and two smart traps that ran in four Brazilian cities in 2021-2023, with a map by weather cell, not yet for decisions; and the Mosquito Alert reports from around Rio de Janeiro.",
+      lede: "First daily estimates of the activity of Aedes mosquitoes in Rio de Janeiro, from the weather and a model of the counts of two smart traps that ran in São Paulo, Santos, Brasília and Rio de Janeiro between 2021 and 2023, and, on the portal's map, within 40 km of the centre, weather cell by weather cell: not yet for decisions, until there are more data. Further down, every Mosquito Alert report from around Rio de Janeiro so far." },
+    { id: "sao-paulo", name: "São Paulo", where: "Brazil", status: "gathering", kind: "nowcast", map: "americas",
+      lat: -23.5505, lon: -46.6333, tz: "America/Sao_Paulo", species: "Aedes", parent: "brazil",
+      portal: LABS + "sao-paulo-nowcast/", data: LABS + "sao-paulo-nowcast-data/", measures: ["smart_trap_catch"],
+      unit: "per day, one smart trap", measureLabel: "Expected catch of a smart trap per day",
+      warning: "<strong>Do not rely on these estimates yet.</strong> No smart trap runs in the city now: the model comes from two traps that stayed a few months at a time in São Paulo, Santos, Brasília and Rio de Janeiro between 2021 and 2023, and the estimates have not been checked against other data.",
+      feed: "sao-paulo", circle: { centre: [-23.5505, -46.6333], radius_km: 40 }, area: "within 40 km of the centre of São Paulo",
+      desc: "First daily estimates of Aedes mosquitoes from the weather and two smart traps that ran in four Brazilian cities in 2021-2023, with a map by weather cell, not yet for decisions; and the Mosquito Alert reports from around São Paulo.",
+      lede: "First daily estimates of the activity of Aedes mosquitoes in São Paulo, from the weather and a model of the counts of two smart traps that ran in São Paulo, Santos, Brasília and Rio de Janeiro between 2021 and 2023, and, on the portal's map, within 40 km of the centre, weather cell by weather cell: not yet for decisions, until there are more data. Further down, every Mosquito Alert report from around São Paulo so far." },
     { id: "kingston", name: "Kingston", where: "Jamaica", status: "gathering", kind: "reports", map: "americas",
       lat: 17.9714, lon: -76.7930, parent: "jamaica", feed: "jamaica",
       circle: { centre: [17.9714, -76.7930], radius_km: 25 }, area: "within 25 km of the centre of Kingston",
@@ -82,7 +99,7 @@
     { id: "es", name: "Spain", places: ["spain", "catalonia", "girona", "barcelona"] },
     { id: "gr", name: "Greece", places: ["attica"] },
     { id: "jm", name: "Jamaica", places: ["jamaica", "kingston"] },
-    { id: "br", name: "Brazil", places: ["brazil", "rio-de-janeiro", "sao-paulo"] },
+    { id: "br", name: "Brazil", places: ["brazil", "brasilia", "rio-de-janeiro", "sao-paulo"] },
   ];
   E.countryOf = (id) => E.COUNTRIES.find((c) => c.places.includes(id));
 
@@ -159,7 +176,7 @@
   // A portal's estimates: the newest issue (latest.json), every day as first published (series_citywide.csv) and the
   // provisional days up to today (provisional_citywide.csv), from its data repository.
   E.loadNowcast = async function (p) {
-    const base = p.data + "data/";
+    const base = E.dataUrl(p) + "data/";
     const [latest, series, prov] = await Promise.all([
       E.getJSON(base + "latest.json"), E.getCSV(base + "series_citywide.csv"),
       E.getCSV(base + "provisional_citywide.csv").catch(() => [])]);
@@ -232,11 +249,17 @@
   E.FEEDS = {
     jamaica: LABS + "jamaica-nowcast-data/data/reports_ma.csv",
     brazil: LABS + "e4warning-reports-data/data/brazil/reports_ma.csv",
+    // the cities' portals publish the reports within 40 km of their centres (21 December 2026)
+    brasilia: LABS + "brasilia-nowcast-data/data/reports_ma.csv",
+    "rio-de-janeiro": LABS + "rio-de-janeiro-nowcast-data/data/reports_ma.csv",
+    "sao-paulo": LABS + "sao-paulo-nowcast-data/data/reports_ma.csv",
   };
   // A preview on this computer can read other files in their place (ignored on the public site): ?feed=<address> for
   // every file, or ?feed-<id>=<address> for one (the home page reads both).
   const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? new URLSearchParams(location.search) : null;
   E.feedUrl = (id) => (local && (local.get("feed-" + id) || local.get("feed"))) || E.FEEDS[id];
+  // and ?data-<id>=<address> for a place's portal data (the folder that holds data/), before a portal is published
+  E.dataUrl = (p) => (local && local.get("data-" + p.id)) || p.data;
   E.TYPES = {
     // the colours of the Jamaica portal's reports map, so a type looks the same on both sites
     adult: { label: "Adult mosquitoes", one: "Adult mosquito", color: "#d95f02", shape: "circle" },
