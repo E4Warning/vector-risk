@@ -29,10 +29,16 @@
       portal: LABS + "attica-nowcast/", data: LABS + "attica-nowcast-data/", measures: ["smart_trap_catch"],
       desc: "Daily nowcast of the tiger mosquito from the smart traps of the Benaki Phytopathological Institute and the weather.",
       lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Attica, from the smart traps of the Benaki Phytopathological Institute and the weather. The portal also gives the hour-by-hour forecast for the coming days and, on its map, the estimates across Attica, weather cell by weather cell." },
-    { id: "spain", name: "Spain", where: "every municipality", status: "operational", kind: "spain", map: "europe",
-      lat: 40.2, lon: -3.6, tz: "Europe/Madrid", country: true, menu: "Spain (every municipality)",
-      desc: "Daily estimates for every municipality in Spain from the Mosquito Alert model, with a daily report.",
-      lede: "Daily estimates of the tiger mosquito (Aedes albopictus) for every municipality in Spain, and on a 1 km grid, from the Mosquito Alert model (MosquitoAlertES)." },
+    // Spain: the Spain portal (from 28 December 2026), whose data give the daily series of Spain, its autonomous
+    // communities and its provinces in one file a year (layout "areas"; Spain's own rows are those of `series`, "ES")
+    { id: "spain", name: "Spain", where: "mainland Spain, the Balearic Islands, Ceuta and Melilla", status: "operational",
+      kind: "nowcast", map: "europe", lat: 40.2, lon: -3.6, tz: "Europe/Madrid", country: true, menu: "Spain (by municipality)",
+      portal: LABS + "spain-nowcast/", data: LABS + "spain-nowcast-data/", measures: ["report"], unit: "mean for Spain",
+      layout: "areas", series: "ES",
+      desc: "Daily probability that the tiger mosquito is reported through Mosquito Alert across Spain, from a model of Mosquito Alert's reports and AEMET's weather.",
+      maps: { text: "By municipality and at 1 km, for each year since 2018, on the portal:",
+              pages: [{ page: "municipalities.html", label: "Municipalities" }, { page: "map100.html", label: "1 km map" }] },
+      lede: "Daily estimates of the probability that the tiger mosquito (Aedes albopictus) is reported through Mosquito Alert across Spain, from a model of Mosquito Alert's reports and the weather of AEMET's stations. The portal also gives the estimates for each autonomous community, province and municipality, maps at 1 km, and the data." },
     { id: "catalonia", name: "Catalonia", where: "Spain", status: "operational", kind: "nowcast", map: "europe",
       lat: 41.8, lon: 1.5, tz: "Europe/Madrid", species: "tiger mosquito",
       portal: LABS + "catalonia-nowcast/", data: LABS + "catalonia-nowcast-data/", measures: ["smart_trap_catch"],
@@ -114,6 +120,11 @@
     smart_trap_catch: { label: "Expected catch of one smart trap per day", short: "Expected catch", unit: "per smart trap and day",
                         color: "#257de0", tip: "Expected catch: {value}",
                         about: "The number of female mosquitoes that one smart trap would catch in a day. Smart traps count and classify the mosquitoes that enter them, hour by hour." },
+    // The probability of a report (the Spain portal's value, in the words of its "What the probability of a report is";
+    // its files keep the article's name for it, presence_*: col)
+    report: { label: "Probability of a report", short: "Probability of a report", unit: "mean", color: "#f47230", col: "presence",
+              tip: "Probability of a report: {value}",
+              about: "The probability that a tiger mosquito is reported through Mosquito Alert at a place on a given day, for the same participation everywhere (the sampling effort held constant). The article and the Barcelona portal call it the probability of presence, in the sense of a presence in Mosquito Alert's records, and it is on the same scale. It is not the probability that there are any tiger mosquitoes at a place at all, and it is not a count of mosquitoes: it is best used to compare places, days and seasons. Spain's value is the mean over the municipalities where the tiger mosquito is recorded, weighted by their built-up areas; the other municipalities have no value, which does not mean that the mosquito is absent." },
   };
   E.RAMP = {
     catch: ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"],
@@ -148,8 +159,12 @@
   };
   E.fmtPct = (x, digits = 1) => (x == null || isNaN(x) ? "–"
     : new Intl.NumberFormat(LOCALE, { style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(x));
-  E.fmtValue = (m) => (m === "presence" ? (x) => E.fmtPct(x) : E.fmtCatch);
-  E.tickFormat = (m) => (m === "presence" ? (x) => E.fmtPct(x, 0) : (x) => E.fmtNum(x, Number.isInteger(x) || x >= 10 ? 0 : x >= 1 ? 1 : 2));
+  // The probability of a report, as the regional portals give it: two decimals from 0.095, three from 0.0095, else four.
+  E.fmtIndex = (x) => (x == null || isNaN(x) ? "–" : x >= 0.095 ? E.fmtNum(x, 2) : x >= 0.0095 ? E.fmtNum(x, 3) : E.fmtNum(x, 4));
+  const sig2 = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 2 });
+  E.fmtValue = (m) => (m === "presence" ? (x) => E.fmtPct(x) : m === "report" ? E.fmtIndex : E.fmtCatch);
+  E.tickFormat = (m) => (m === "presence" ? (x) => E.fmtPct(x, 0) : m === "report" ? (x) => (x === 0 ? "0" : sig2.format(x))
+    : (x) => E.fmtNum(x, Number.isInteger(x) || x >= 10 ? 0 : x >= 1 ? 1 : 2));
   E.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   E.fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 
@@ -174,16 +189,32 @@
   E.getCSV = (url) => get(url).then((r) => r.text()).then((t) => d3.csvParse(t, parseRow));
 
   // A portal's estimates: the newest issue (latest.json), every day as first published (series_citywide.csv) and the
-  // provisional days up to today (provisional_citywide.csv), from its data repository.
-  E.loadNowcast = async function (p) {
+  // provisional days up to today (provisional_citywide.csv), from its data repository. Spain's (layout "areas"): one file
+  // of the areas' days a year (series_areas_<year>.csv) and one of their provisional days (provisional_areas.csv), of
+  // which Spain's own rows are kept; the two newest years, or with `recent` (a card's last 30 days) the newest, and the
+  // year before it in January.
+  E.loadNowcast = async function (p, recent) {
     const base = E.dataUrl(p) + "data/";
+    if (p.layout === "areas") {
+      const latest = await E.getJSON(base + "latest.json");
+      const years = (latest.years || []).slice(recent && +E.todayIn(p.tz).slice(5, 7) > 1 ? -1 : -2);
+      const own = (rows) => rows.filter((r) => r.area === p.series);
+      const [series, prov] = await Promise.all([
+        Promise.all(years.map((y) => E.getCSV(base + "series_areas_" + y + ".csv"))).then((files) => own([].concat(...files))),
+        E.getCSV(base + "provisional_areas.csv").then(own).catch(() => [])]);
+      return { latest, series, prov };
+    }
     const [latest, series, prov] = await Promise.all([
       E.getJSON(base + "latest.json"), E.getCSV(base + "series_citywide.csv"),
       E.getCSV(base + "provisional_citywide.csv").catch(() => [])]);
     return { latest, series, prov };
   };
-  E.pick = (rows, m) => rows.filter((r) => r[m + "_mean"] != null)
-    .map((r) => ({ date: r.date, mean: r[m + "_mean"], lo: r[m + "_q05"], hi: r[m + "_q95"] }));
+  // A measure's days, from its columns (<col>_mean, _q05, _q95; col is the measure's name unless it says otherwise).
+  E.pick = (rows, m) => {
+    const c = (E.MEASURES[m] && E.MEASURES[m].col) || m;
+    return rows.filter((r) => r[c + "_mean"] != null)
+      .map((r) => ({ date: r.date, mean: r[c + "_mean"], lo: r[c + "_q05"], hi: r[c + "_q95"] }));
+  };
   // Today's estimate in the place (from the provisional days, else the series), else the newest day.
   E.todayRow = function (p, nc, m) {
     const today = E.todayIn(p.tz);
@@ -209,37 +240,6 @@
     const s = row.isToday ? "Today, " + day : day;
     return s + (row.provisional ? " (provisional)" : "") + (extra ? " " + extra : "");
   };
-
-  // Spain: the Mosquito Alert model's daily feed (MosquitoAlertES): each day's mean for Spain (its country series), and the
-  // day of its newest run (the date of the newest commit of the feed, from GitHub's API; kept for an hour).
-  const ES = "https://raw.githubusercontent.com/Mosquito-Alert/MosquitoAlertES/main/";
-  E.SPAIN = {
-    base: ES + "data/",
-    report: "https://labs.mosquitoalert.com/MosquitoAlertES/daily_report.html",
-    repo: "https://github.com/Mosquito-Alert/MosquitoAlertES",
-    label: "Vector risk index", unit: "mean for Spain", color: "#c0392b",
-  };
-  E.spainRunDate = async function () {
-    const key = "e4w-spain-run";
-    try {
-      const c = JSON.parse(sessionStorage.getItem(key) || "null");
-      if (c && Date.now() - c.t < 36e5 && c.d) return E.day(c.d);
-    } catch (e) { /* private mode */ }
-    const j = await E.getJSON("https://api.github.com/repos/Mosquito-Alert/MosquitoAlertES/commits?path=data/time_profile_country.json&per_page=1");
-    const d = j && j[0] && j[0].commit && j[0].commit.committer && j[0].commit.committer.date;
-    if (!d) return null;
-    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d.slice(0, 10) })); } catch (e) { /* private mode */ }
-    return E.day(d.slice(0, 10));
-  };
-  E.loadSpain = async function () {
-    const [country, run] = await Promise.all([E.getJSON(E.SPAIN.base + "time_profile_country.json"),
-                                              E.spainRunDate().catch((e) => { console.warn(e); return null; })]);
-    const rows = country.filter((r) => r.ma_prob_mean != null).map((r) => ({ date: E.day(r.date), mean: +r.ma_prob_mean }));
-    return { rows, run };
-  };
-  // The days up to the run (solid) and after it (dashed: the run's forecasts).
-  E.splitRun = (rows, run) => (run ? { rows: rows.filter((r) => r.date <= run), prov: rows.filter((r) => r.date > run) }
-                                   : { rows, prov: [] });
 
   // ---- Mosquito Alert reports, a country's file each (reports_ma.csv): every report counted, identified or not (adult
   // mosquitoes, bites and breeding sites), each with its day, its position (reports_ma.json gives its decimals), its

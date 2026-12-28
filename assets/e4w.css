@@ -230,7 +230,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .map-legend { background: rgba(255, 255, 255, 0.93); padding: 0.4rem 0.6rem 0.3rem; border-radius: 4px; color: var(--ink);
   font-size: 0.8rem; line-height: 1.35; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
 .map-legend svg { display: block; }
-/* on a narrow screen the reports' legend lies under the map (as Spain's), where it hides no reports */
+/* on a narrow screen the reports' legend lies under the map, where it hides no reports */
 .map-legend-below { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; margin: 0.5rem 0 0; padding: 0;
   background: none; box-shadow: none; border-radius: 0; font-size: 0.85rem; color: var(--ink-2); }
 .map-legend-below strong { color: var(--ink); font-weight: 600; }
@@ -240,7 +240,6 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .ramp-labels { display: flex; justify-content: space-between; width: 220px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .stats { display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; margin: 0.7rem 0; font-size: 0.95rem; }
 .stats div strong { font-variant-numeric: tabular-nums; }
-.mapboxgl-popup-content { font: 0.85rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
 /* footer: the site's line, then the funding statement with its logo (E4Warning's alone: the site was made with its funding) */
 .site-footer { border-top: 1px solid var(--rule); margin-top: 2.4rem; }
@@ -252,12 +251,6 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .map-legend .key { display: flex; align-items: center; gap: 0.35rem; }
 .city-list { margin: 0.2rem 0 0.8rem; padding-left: 1.2rem; }
 .city-list li { margin: 0.15rem 0; }
-/* Spain: two maps in one frame, one shown at a time */
-.es-map { position: relative; overflow: hidden; }
-.es-layer { position: absolute; inset: 0; }
-.es-layer .mapboxgl-canvas:focus { outline: none; }
-.es-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; font-size: 0.85rem; color: var(--ink-2); margin: 0.5rem 0 0; }
-.es-legend .ramp-labels { font-size: 0.8rem; }
 /* home: what the statuses on the cards mean, above the cards */
 .status-key { list-style: none; margin: 1.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem;
   font-size: 0.88rem; color: var(--ink-2); max-width: 54rem; }

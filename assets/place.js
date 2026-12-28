@@ -120,7 +120,10 @@
       "end shows provisional days, estimated with forecast-model weather until the weather record reaches them." : "");
     const note = (y, s) => {
       if (!s) return "";
-      if (!s.hindcast) return "As published by the portal.";
+      // a portal that estimates every day again with each new fit of its model says which (Spain: latest.json's fitted)
+      if (!s.hindcast) return nc.latest.fitted
+        ? `As published by the portal: every day estimated with the model fitted on ${E.fmtDay(nc.latest.fitted)}.`
+        : "As published by the portal.";
       const made = s.made ? E.fmtDay(s.made) : "";
       if (y < cur) return `The nowcast did not yet run in ${y}: these estimates were made afterwards, on ${made}, with the models of that day.`;
       const asof = s.own.length ? E.fmtDay(lastDate(s.own)) : "";

@@ -9,7 +9,7 @@ its own. The menu groups the places by country and, within a country, goes from 
 
 | Country | Place | Status | Page | Where its estimates come from |
 |---|---|---|---|---|
-| Spain | Spain (every municipality) | Operational | `spain/` | Mosquito Alert's model for Spain, [MosquitoAlertES](https://github.com/Mosquito-Alert/MosquitoAlertES), and its [daily report](https://labs.mosquitoalert.com/MosquitoAlertES/daily_report.html) |
+| Spain | Spain (by municipality) | Operational | `spain/` | the [Spain portal](https://labs.mosquitoalert.com/spain-nowcast/) (mainland Spain, the Balearic Islands, Ceuta and Melilla) |
 | | Catalonia | Operational | `catalonia/` | the [Catalonia portal](https://labs.mosquitoalert.com/catalonia-nowcast/) |
 | | Girona | Operational | `girona/` | the [Girona portal](https://labs.mosquitoalert.com/girona-nowcast/) |
 | | Barcelona | Operational | `barcelona/` | the [Barcelona portal](https://labs.mosquitoalert.com/barcelona-nowcast/) and its data files |
@@ -30,7 +30,6 @@ index.html                 the home page
 assets/e4w.js              shared: the places and where their data are, formats, loading, header and footer, charts
 assets/home.js             the home page: the two maps and the cards
 assets/place.js            a place's page: its estimates, or its Mosquito Alert reports
-assets/spain.js            Spain's page: the map of municipalities or of the 1 km grid, and the daily series
 assets/e4w.css             the look (that of the portals, with E4Warning's logo)
 assets/geo/                the boundaries of the home page's two maps (written by scripts/make_geo.sh)
 assets/vendor/             d3 7.9.2, Observable Plot 0.6.19 and Leaflet 1.9.4, with their licences
@@ -57,7 +56,8 @@ three).
 ## The home page's maps
 
 The two maps, Europe and the Americas, draw each place as the area it covers, at its real size (equal-area
-projections): Spain, with the Balearic and Canary Islands, Ceuta and Melilla; Catalonia; the province of Girona; the
+projections): Spain, the area of the Spain portal (mainland Spain, the Balearic Islands, Ceuta and Melilla; the map draws
+the Canary Islands, which `assets/geo` keeps in Spain's outline, as land: `NOT_COVERED` in `assets/home.js`); Catalonia; the province of Girona; the
 municipality of Barcelona; Attica; the island of Jamaica; Brazil; and, for the cities defined by a circle, the circle
 (`circle` in `E.PLACES`: Kingston, 25 km; Brasília, Rio de Janeiro and São Paulo, 40 km). The shade deepens from the country to
 the city. The areas too small to find at a map's scale are drawn again, larger, in panels joined to where they are
@@ -107,12 +107,8 @@ and open <http://localhost:8000/>. Pushing to `main` publishes the site on GitHu
 
 - [d3](https://d3js.org) (ISC), [Observable Plot](https://observablehq.com/plot/) (ISC) and
   [Leaflet](https://leafletjs.com) (BSD 2-Clause), in `assets/vendor/`.
-- Spain's page loads [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js/) 2.15 (with Mapbox tiles of Spain's
-  municipalities), [chroma.js](https://gka.github.io/chroma.js/) 2.4.2, and
-  [georaster](https://github.com/GeoTIFF/georaster) 1.6.0 with
-  [georaster-layer-for-leaflet](https://github.com/GeoTIFF/georaster-layer-for-leaflet) 3.10.0, from their CDNs.
 - The home page's maps: boundaries from geoBoundaries, the ICGC and Natural Earth (see above).
-- Background maps of the places' pages: Esri's light grey map and world imagery; for Barcelona, the grey map of the
+- Background maps of the places' pages: Esri's light grey map; for Barcelona, the grey map of the
   Institut Cartogràfic i Geològic de Catalunya.
 - Estimates: those of each portal or feed, under their own terms (the Barcelona portal's data are under CC BY 4.0). Reports:
   Mosquito Alert.

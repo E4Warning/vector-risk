@@ -17,7 +17,7 @@
   const AREAS = {
     // level: 0 country, 1 region, 2 province, 3 city; what: the area, for screen readers and the tooltips (a city
     // defined by a circle says it in its `area`)
-    spain: { level: 0, what: "every municipality, with the Balearic and Canary Islands, Ceuta and Melilla" },
+    spain: { level: 0, what: "mainland Spain, the Balearic Islands, Ceuta and Melilla" },
     catalonia: { level: 1, what: "the autonomous community" },
     girona: { level: 2, what: "the province of Girona" },
     barcelona: { level: 3, what: "the municipality" },
@@ -116,6 +116,24 @@
                     features: gs.map((g) => ({ type: "Feature", properties: {}, geometry: geom(g) })).filter((f) => f.geometry) };
     }
     return out;
+  }
+
+  // Parts of a place's boundary that its portal does not cover are drawn as land, not as the place: the Spain portal
+  // (28 December 2026) covers mainland Spain, the Balearic Islands, Ceuta and Melilla, not the Canary Islands, which
+  // assets/geo keeps in Spain's outline (the country, as scripts/make_geo.sh makes it). A test takes a polygon's rings.
+  const NOT_COVERED = { spain: ([ring]) => ring.every(([, lat]) => lat < 31) };
+  function leaveOut(geo) {
+    for (const [pid, test] of Object.entries(NOT_COVERED)) {
+      if (!geo[pid] || !geo.land) continue;
+      const out = [];
+      geo[pid].features = geo[pid].features.map((f) => {
+        const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+        out.push(...polys.filter(test));
+        return { ...f, geometry: { type: "MultiPolygon", coordinates: polys.filter((q) => !test(q)) } };
+      }).filter((f) => f.geometry.coordinates.length);
+      if (out.length) geo.land.features.push({ type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: out } });
+    }
+    return geo;
   }
 
   function svgEl(parent, tag, attrs, text) {
@@ -275,7 +293,7 @@
   Promise.all(MAPS.map((m) => fetch(E.ROOT + m.file).then((r) => {
     if (!r.ok) throw new Error(m.file + " (" + r.status + ")");
     return r.json();
-  }).then(topoToGeo))).then((geos) => {
+  }).then(topoToGeo).then(leaveOut))).then((geos) => {
     const all = () => {
       const [a, b] = MAPS.map((m) => $(m.el));
       const together = Math.abs(a.getBoundingClientRect().top - b.getBoundingClientRect().top) < 2;
@@ -296,11 +314,10 @@
     el.id = "card-" + p.id;
     const where = p.where ? `<div class="where">${E.esc(p.where)}</div>` : "";
     const portal = p.portal ? `<a class="ext" href="${p.portal}">Open the portal</a>` : "";
-    const report = p.kind === "spain" ? `<a class="ext" href="${E.SPAIN.report}">Daily report</a>` : "";
     el.innerHTML =
       `<h3><a href="${E.href(p)}">${E.esc(p.name)}</a> ${E.chip(p.status)}</h3>${where}` +
       `<p class="desc">${p.desc}</p><div class="body"><p class="sub">Loading…</p></div>` +
-      `<div class="links"><a href="${E.href(p)}">${p.kind === "reports" ? "Map of reports" : "Details"}</a>${portal}${report}</div>`;
+      `<div class="links"><a href="${E.href(p)}">${p.kind === "reports" ? "Map of reports" : "Details"}</a>${portal}</div>`;
     return el;
   }
   // by country, in the menu's order; each card keeps its status
@@ -326,7 +343,7 @@
   async function fillNowcast(p) {
     const el = body(p);
     try {
-      const nc = await E.loadNowcast(p);
+      const nc = await E.loadNowcast(p, true);
       const m = p.measures[0], M = E.MEASURES[m];
       const row = E.todayRow(p, nc, m);
       if (!row) throw new Error("no estimate");
@@ -358,28 +375,6 @@
       }
     }
   }
-  // Spain: today's mean for Spain from the Mosquito Alert model's feed
-  async function fillSpain(p) {
-    const el = body(p);
-    try {
-      const { rows, run } = await E.loadSpain();
-      const today = E.todayIn(p.tz);
-      let row = rows.find((r) => E.iso(r.date) === today) || rows.filter((r) => E.iso(r.date) <= today).pop();
-      if (!row) throw new Error("no estimate");
-      const isToday = E.iso(row.date) === today;
-      const from = E.addDays(row.date, -29);
-      const w = E.splitRun(rows.filter((r) => r.date >= from && r.date <= row.date), run);
-      const fc = run && row.date > run ? ` (forecast from the model run of ${E.fmtDay(run)})` : "";
-      el.innerHTML =
-        `<div class="measure">${E.SPAIN.label}</div>` +
-        `<div class="value">${E.fmtCatch(row.mean)}<small>${E.SPAIN.unit}</small></div>` +
-        `<div class="when">${isToday ? "Today, " : ""}${E.fmtDay(row.date)}${fc}</div>` +
-        `<div class="spark"></div><div class="spark-label">The last 30 days${w.prov.length ? "; the run's forecasts dashed" : ""}</div>`;
-      E.sparkline(el.querySelector(".spark"), w.rows, w.prov, E.SPAIN.color, `${E.SPAIN.label}, Spain, the last 30 days`);
-    } catch (err) {
-      E.fail(el, err, "The estimates could not be read just now");
-    }
-  }
   // a place without estimates yet: every Mosquito Alert report so far, from its country's file (a city's within its circle)
   async function fillFeed(p) {
     const el = body(p);
@@ -396,7 +391,6 @@
   }
   for (const p of E.PLACES) {
     if (p.kind === "nowcast") fillNowcast(p);
-    else if (p.kind === "spain") fillSpain(p);
     else if (p.feed) fillFeed(p);
   }
 })();

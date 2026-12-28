@@ -50,7 +50,8 @@ $M $Q -i munis.json snap-interval=0.0003 -clean gap-fill-area=0.5km2 -simplify i
 $M $Q -i munis_s.json -dissolve -filter-islands min-area=0.02km2 -o format=geojson catalonia.json
 $M $Q -i munis_s.json -filter 'muni.slice(0,2)=="17"' -dissolve -filter-islands min-area=0.02km2 -o format=geojson girona.json
 $M $Q -i munis_s.json -filter 'muni=="080193"' -explode -filter '$.area > 50000' -dissolve -o format=geojson barcelona.json
-# Spain: the whole country, with the Balearic and Canary Islands, Ceuta and Melilla
+# Spain: the whole country, with the Balearic and Canary Islands, Ceuta and Melilla (the home page draws the Canary
+# Islands as land, since the Spain portal does not cover them: NOT_COVERED in assets/home.js)
 $M $Q -i "$IN/geoBoundaries-ESP-ADM0_simplified.geojson" -simplify interval=1800 keep-shapes -o format=geojson spain.json
 # Spain around Catalonia, in more detail, for the Catalonia panel
 $M $Q -i "$IN/geoBoundaries-ESP-ADM0_simplified.geojson" -clip bbox=$CATBOX -simplify interval=300 keep-shapes \
