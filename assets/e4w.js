@@ -31,7 +31,7 @@
       lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) in Attica, from the smart traps of the Benaki Phytopathological Institute and the weather. The portal also gives the hour-by-hour forecast for the coming days and, on its map, the estimates across Attica, weather cell by weather cell." },
     // Spain: the Spain portal (from 28 December 2026), whose data give the daily series of Spain, its autonomous
     // communities and its provinces in one file a year (layout "areas"; Spain's own rows are those of `series`, "ES")
-    { id: "spain", name: "Spain", where: "mainland Spain, the Balearic Islands, Ceuta and Melilla", status: "operational",
+    { id: "spain", name: "Spain", where: "the whole country, the Balearic and Canary Islands, Ceuta and Melilla included", status: "operational",
       kind: "nowcast", map: "europe", lat: 40.2, lon: -3.6, tz: "Europe/Madrid", country: true, menu: "Spain (by municipality)",
       portal: LABS + "spain-nowcast/", data: LABS + "spain-nowcast-data/", measures: ["report"], unit: "mean for Spain",
       layout: "areas", series: "ES",

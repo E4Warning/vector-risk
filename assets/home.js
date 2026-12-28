@@ -17,7 +17,7 @@
   const AREAS = {
     // level: 0 country, 1 region, 2 province, 3 city; what: the area, for screen readers and the tooltips (a city
     // defined by a circle says it in its `area`)
-    spain: { level: 0, what: "mainland Spain, the Balearic Islands, Ceuta and Melilla" },
+    spain: { level: 0, what: "the whole country" },
     catalonia: { level: 1, what: "the autonomous community" },
     girona: { level: 2, what: "the province of Girona" },
     barcelona: { level: 3, what: "the municipality" },
@@ -118,10 +118,11 @@
     return out;
   }
 
-  // Parts of a place's boundary that its portal does not cover are drawn as land, not as the place: the Spain portal
-  // (28 December 2026) covers mainland Spain, the Balearic Islands, Ceuta and Melilla, not the Canary Islands, which
-  // assets/geo keeps in Spain's outline (the country, as scripts/make_geo.sh makes it). A test takes a polygon's rings.
-  const NOT_COVERED = { spain: ([ring]) => ring.every(([, lat]) => lat < 31) };
+  // Parts of a place's boundary that its portal does not cover are drawn as land, not as the place: none since the
+  // Spain portal took in the Canary Islands (John, 28 December 2026: "please find a way to include the Canary
+  // Islands"), which it had left out until then (they were drawn as land: { spain: ([ring]) => ring.every(([, lat]) =>
+  // lat < 31) }). A test takes a polygon's rings.
+  const NOT_COVERED = {};
   function leaveOut(geo) {
     for (const [pid, test] of Object.entries(NOT_COVERED)) {
       if (!geo[pid] || !geo.land) continue;

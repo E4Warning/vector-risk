@@ -9,7 +9,7 @@ its own. The menu groups the places by country and, within a country, goes from 
 
 | Country | Place | Status | Page | Where its estimates come from |
 |---|---|---|---|---|
-| Spain | Spain (by municipality) | Operational | `spain/` | the [Spain portal](https://labs.mosquitoalert.com/spain-nowcast/) (mainland Spain, the Balearic Islands, Ceuta and Melilla) |
+| Spain | Spain (by municipality) | Operational | `spain/` | the [Spain portal](https://labs.mosquitoalert.com/spain-nowcast/) (the whole country) |
 | | Catalonia | Operational | `catalonia/` | the [Catalonia portal](https://labs.mosquitoalert.com/catalonia-nowcast/) |
 | | Girona | Operational | `girona/` | the [Girona portal](https://labs.mosquitoalert.com/girona-nowcast/) |
 | | Barcelona | Operational | `barcelona/` | the [Barcelona portal](https://labs.mosquitoalert.com/barcelona-nowcast/) and its data files |
@@ -56,8 +56,7 @@ three).
 ## The home page's maps
 
 The two maps, Europe and the Americas, draw each place as the area it covers, at its real size (equal-area
-projections): Spain, the area of the Spain portal (mainland Spain, the Balearic Islands, Ceuta and Melilla; the map draws
-the Canary Islands, which `assets/geo` keeps in Spain's outline, as land: `NOT_COVERED` in `assets/home.js`); Catalonia; the province of Girona; the
+projections): Spain, the whole country (the area of the Spain portal); Catalonia; the province of Girona; the
 municipality of Barcelona; Attica; the island of Jamaica; Brazil; and, for the cities defined by a circle, the circle
 (`circle` in `E.PLACES`: Kingston, 25 km; Brasília, Rio de Janeiro and São Paulo, 40 km). The shade deepens from the country to
 the city. The areas too small to find at a map's scale are drawn again, larger, in panels joined to where they are
