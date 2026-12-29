@@ -1,6 +1,6 @@
 /* The home page: the places on two maps, Europe and the Americas, each drawn as the area it covers, and a card for each,
    grouped by country; each card reads today's estimate and the last 30 days live from the place's portal or feed, or,
-   for a place without estimates yet, its Mosquito Alert reports. */
+   for a country without estimates of its own, its Mosquito Alert reports. */
 (function () {
   "use strict";
   const E = window.E4W;
@@ -15,21 +15,22 @@
   // joined to where they are. Every area and its name link to the place's page; the names are the keyboard's links, one
   // for each place, in the order of the menu.
   const AREAS = {
-    // level: 0 country, 1 region, 2 province, 3 city; what: the area, for screen readers and the tooltips (a city
-    // defined by a circle says it in its `area`)
+    // level: 0 country, 1 region, 2 province, 3 city; what: the area, for screen readers and the tooltips (without it,
+    // the place's `area`, of a city defined by a circle, or its `where`)
     spain: { level: 0, what: "the whole country" },
     catalonia: { level: 1, what: "the autonomous community" },
     girona: { level: 2, what: "the province of Girona" },
     barcelona: { level: 3, what: "the municipality" },
+    greece: { level: 0, what: "the whole country" },
     attica: { level: 1, what: "the region, in Greece" },
     jamaica: { level: 0, what: "the whole island" },
-    kingston: { level: 3 },
+    "southeast-jamaica": { level: 1 },
     brazil: { level: 0, what: "the whole country" },
     brasilia: { level: 3 },
     "rio-de-janeiro": { level: 3 },
     "sao-paulo": { level: 3 },
   };
-  const describe = (p) => `${p.name}: ${AREAS[p.id].what || p.area}`;
+  const describe = (p) => `${p.name}: ${AREAS[p.id].what || p.area || p.where}`;
   const R_KM = 6371.0088;                         // the Earth's mean radius, as E.km
   const circleOf = (c) => d3.geoCircle().center([c.centre[1], c.centre[0]]).radius(c.radius_km / R_KM * 180 / Math.PI)
     .precision(2)();
@@ -43,8 +44,8 @@
     {
       id: "europe", file: "assets/geo/europe.json", el: "map-europe",
       projection: () => d3.geoConicEqualArea().parallels([32, 42]).rotate([-3, 0]),
-      fit: [[-18.2, 27.6], [-9.3, 43.8], [3.35, 42.9], [24.1, 37.2], [24.1, 38.35], [26.2, 37.8]],   // the Canaries to Attica
-      draw: ["spain", "attica", "catalonia", "girona", "barcelona"],
+      fit: [[-18.2, 27.6], [-9.3, 43.8], [3.35, 42.9], [24.1, 34.8], [26.6, 41.75], [28.25, 36.3]],   // the Canaries to Rhodes
+      draw: ["spain", "greece", "attica", "catalonia", "girona", "barcelona"],
       insets: [{
         id: "cat", centre: [1.75, 41.7], fit: [[0.16, 40.52], [3.33, 42.86]], land: "land_cat", scale: "right",
         draw: [["spain", "spain_cat"], "catalonia", "girona", "barcelona"],
@@ -56,9 +57,9 @@
         { name: "catalonia", inset: "cat", ll: [1.15, 41.78] },
         { name: "girona", inset: "cat", ll: [2.6, 42.1] },
         { name: "barcelona", inset: "cat", ll: [2.2, 41.36], dx: 8, dy: 8, anchor: "start" },
+        { name: "greece", ll: [21.9, 39.6] },
         { name: "attica", ll: [23.75, 37.25], dy: 9, narrow: { ll: [23.4, 37.6], dx: -4, dy: 10, anchor: "end" } },
         { text: "Canary Islands", ll: [-18.1, 29.75], anchor: "start", cls: "ctx" },
-        { text: "Greece", ll: [22.2, 39.6], cls: "country" },
         { text: "Mediterranean Sea", ll: [17.3, 34.9], cls: "sea" },
         { text: "Atlantic Ocean", ll: [-14.5, 37.0], cls: "sea" },
         { text: "France", inset: "cat", ll: [2.55, 42.76], cls: "country" },
@@ -68,10 +69,10 @@
       id: "americas", file: "assets/geo/americas.json", el: "map-americas",
       projection: () => d3.geoAzimuthalEqualArea().rotate([56, 7]),
       fit: [[-80.2, 19.8], [-74.0, 5.3], [-34.8, -7.2], [-53.4, -33.75], [-70.0, -33.75]],   // Jamaica and Brazil
-      draw: ["brazil", "jamaica", "kingston", "brasilia", "rio-de-janeiro", "sao-paulo"],
+      draw: ["brazil", "jamaica", "southeast-jamaica", "brasilia", "rio-de-janeiro", "sao-paulo"],
       insets: [
-        { id: "jam", centre: [-77.3, 18.1], fit: [[-78.4, 17.45], [-76.18, 18.53]], scale: "left",
-          draw: ["jamaica", "kingston"] },
+        { id: "jam", centre: [-77.3, 18.1], fit: [[-78.4, 17.25], [-76.18, 18.53]], scale: "left",
+          draw: ["jamaica", "southeast-jamaica"] },
         { id: "rs", centre: [-44.9, -23.2], fit: [[-47.5, -24.55], [-42.5, -22.2], [-47.5, -22.2], [-42.5, -24.55]],
           scale: "right", draw: [["brazil", "brazil_rs"], "rio-de-janeiro", "sao-paulo"] },
       ],
@@ -80,8 +81,8 @@
       narrow: { aspect: 0.667, fit: [0.03, 0.02, 0.97, 0.72],
                 insets: { jam: [0.47, 0.02, 0.51, 0.2], rs: [0.3, 0.745, 0.68, 0.24] } },
       labels: [
-        { name: "jamaica", inset: "jam", ll: [-77.65, 18.25] },
-        { name: "kingston", inset: "jam", ll: [-76.79, 17.58] },
+        { name: "jamaica", inset: "jam", ll: [-77.72, 18.25] },
+        { name: "southeast-jamaica", inset: "jam", ll: [-76.18, 17.52], anchor: "end" },
         { name: "brazil", ll: [-51.5, -10.0] },
         { name: "brasilia", ll: [-47.88, -15.2], dy: -6 },
         { name: "rio-de-janeiro", inset: "rs", ll: [-42.78, -22.5], dy: -6, anchor: "end" },
@@ -263,9 +264,10 @@
 
     box.replaceChildren(svg);
     // the background's names on the overview, once their sizes are known: moved a little where a line to a panel, a
-    // panel or the frame's edge would cut them (a sea's name staying in the sea), or left out
+    // panel, a place's name or the frame's edge would cut them (a sea's name staying in the sea), or left out
     const lines = [...leaders.children].map((l) => ["x1", "y1", "x2", "y2"].map((k) => +l.getAttribute(k)));
-    const rects = views.slice(1).map((v) => [v.rect[0], v.rect[1], v.rect[0] + v.rect[2], v.rect[1] + v.rect[3]]);
+    const rects = views.slice(1).map((v) => [v.rect[0], v.rect[1], v.rect[0] + v.rect[2], v.rect[1] + v.rect[3]])
+      .concat([...names.children].map((a) => a.getBBox()).map((b) => [b.x, b.y, b.x + b.width, b.y + b.height]));
     const solid = [geo.land, ...def.draw.map((pid) => shape(pid))];
     const wet = ([x, y]) => !solid.some((f) => d3.geoContains(f, proj.invert([x, y])));
     for (const t of [...ctxTop.children]) {
@@ -360,7 +362,7 @@
     } catch (err) {
       E.fail(el, err, "The estimates could not be read just now");
     }
-    if (p.feed) {                                   // Jamaica, the Brazilian cities: their Mosquito Alert reports too
+    if (p.feed) {                                   // the places inside Jamaica and Brazil: their Mosquito Alert reports too
       try {
         const all = await E.loadFeed(p.feed);
         const rows = p.circle ? all.filter((r) => E.inCircle(r, p.circle)) : all;
@@ -376,7 +378,8 @@
       }
     }
   }
-  // a place without estimates yet: every Mosquito Alert report so far, from its country's file (a city's within its circle)
+  // a country without estimates of its own: every Mosquito Alert report so far (a city without any yet: those of its
+  // country's file within its circle)
   async function fillFeed(p) {
     const el = body(p);
     try {

@@ -1,7 +1,7 @@
 /* A place's page (<place>/index.html, its id in data-place): for a place with a portal, today's estimate, this season
-   and the one before as the portal shows them, and for Barcelona the street-level map of the year; for a place in
-   preparation, a map of its Mosquito Alert reports. Everything is read live from the portals' public files and from
-   the files of Mosquito Alert reports (E.FEEDS). */
+   and the one before as the portal shows them, and for Barcelona the street-level map of the year; for a country
+   without estimates of its own, a map of its Mosquito Alert reports. Everything is read live from the portals' public
+   files and from the files of Mosquito Alert reports (E.FEEDS). */
 (function () {
   "use strict";
   const E = window.E4W;
@@ -220,38 +220,50 @@
   }
 
   // ---- a region's maps of its estimates: its portal's pages where it has them (Girona and Catalonia, from 19 December
-  // 2026: their municipalities and fine maps), else a place for them, once there are enough Mosquito Alert reports ----
+  // 2026: their municipalities and fine maps), else (Attica, South East Jamaica and Brazil's cities, whose portals map the
+  // estimates by weather cell) a place for finer maps, once there are enough Mosquito Alert reports ----
   function slotSection() {
     const top = `<section class="section" aria-labelledby="maps-title"><h2 id="maps-title">Maps of the estimates</h2>`;
     if (p.maps && p.maps.pages.length)
       return top + `<p>${p.maps.text}</p><div class="actions">` +
         p.maps.pages.map((m) => `<a class="btn ext" href="${p.portal}${m.page}">${E.esc(m.label)}</a>`).join("") +
         `</div></section>`;
-    return top + `<div class="slot"><strong>Gathering data</strong><p>Maps of the estimates for ${E.esc(p.name)} need more ` +
-      `Mosquito Alert reports from there. They will appear here, and on the portal, once there are enough.</p></div></section>`;
+    return top + `<div class="slot"><strong>Gathering data</strong><p>The portal's map shows the estimates weather cell by ` +
+      `weather cell. Finer maps, place by place, need more Mosquito Alert reports from ${E.esc(p.name)}: they will appear ` +
+      `here, and on the portal, once there are enough.</p></div></section>`;
   }
 
-  // ---- Mosquito Alert reports published with a portal's data (Jamaica's; the Brazilian cities', within their circles):
-  // every report so far, identified or not: adult mosquitoes, bites and breeding sites ----
+  // ---- Mosquito Alert reports published with a portal's data (a region's, within its outline; a city's, within its
+  // circle): every report so far, identified or not: adult mosquitoes, bites and breeding sites ----
   function feedSection() {
-    const kids = (p.children || []).map(E.place).filter(Boolean);
     return `<section class="section" aria-labelledby="feed-title"><h2 id="feed-title">Mosquito Alert reports</h2>` +
       `<p class="sub">Every report sent from ${p.circle ? "around " : ""}${E.esc(p.name)} with the Mosquito Alert app so ` +
       `far: adult mosquitoes, bites and breeding sites, including those not yet identified.` +
       (p.area ? ` The area: ${E.esc(p.area)}.` : "") +
-      (kids.length ? " " + kids.map((k) => `<a href="${E.href(k)}">${E.esc(k.name)}</a>`).join(", ") +
-        (kids.length > 1 ? " have pages" : " has a page") + " of " + (kids.length > 1 ? "their" : "its") + " own." : "") +
       `</p><div class="stats" id="feed-stats"><div>Loading…</div></div>` +
       `<div id="map-feed" class="map" role="region" aria-label="Map of the Mosquito Alert reports"></div>` +
       `<p class="note" id="feed-source"></p></section>`;
   }
   function feedForPlace() {
-    Promise.all([E.loadFeed(p.feed), E.loadFeedInfo(p.feed)]).then(([all, info]) => {
+    Promise.all([E.loadFeed(p.feed), E.loadFeedInfo(p.feed), loadOutline(p)]).then(([all, info, outline]) => {
       const rows = p.circle ? all.filter((r) => E.inCircle(r, p.circle)) : all;
       feedStats($("feed-stats"), rows);
-      feedMap("map-feed", rows, p.circle ? { circle: p.circle } : { bounds: p.bounds });
-      $("feed-source").innerHTML = feedSource(p, info);
+      feedMap("map-feed", rows, { ...areaOf(p), outline });
+      $("feed-source").innerHTML = feedSource(p, info) + (outline ? ` Outline: ${p.outline}.` : "");
     }).catch((err) => { $("map-feed").hidden = true; E.fail($("feed-stats"), err, "The reports could not be read just now"); });
+  }
+  // What a map of reports must show: the place's circle, or its bounds.
+  function areaOf(q) { return q.circle ? { circle: q.circle } : { bounds: q.bounds }; }
+  // The outline that a region's portal publishes; null for a place without one, or when it cannot be read (the page then
+  // does without it). And whether a report lies inside it.
+  function loadOutline(q) {
+    if (!q.outline) return Promise.resolve(null);
+    return E.getJSON(E.dataUrl(q) + "data/geo/area.geojson").catch((e) => { console.warn(e); return null; });
+  }
+  function inOutline(r, geo) {
+    const at = [r.lon, r.lat];
+    return geo.features.flatMap((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates))
+      .some(([outer, ...holes]) => d3.polygonContains(outer, at) && !holes.some((h) => d3.polygonContains(h, at)));
   }
   // The positions' precision is the file's own (reports_ma.json, "digits"); without it, nothing is said about it.
   const PRECISION = { 2: "two decimals of a degree (about 1 km)", 3: "three decimals of a degree (about 100 m)",
@@ -272,8 +284,8 @@
         `<div>Newest: <strong>${E.fmtDay(rows[rows.length - 1].date)}</strong></div>`
       : `<div><strong>No reports here yet.</strong></div>`;
   }
-  // The reports on a map, each type with its own colour and shape; the legend counts them. opts: circle or bounds.
-  // On a narrow screen the legend goes under the map, where it hides no reports.
+  // The reports on a map, each type with its own colour and shape; the legend counts them. opts: circle or bounds, and
+  // the outline to draw. On a narrow screen the legend goes under the map, where it hides no reports.
   function feedMap(id, rows, opts) {
     const map = E.newMap(id);
     E.lightTiles(map, true);
@@ -299,9 +311,9 @@
     const fit = (bottom) => map.fitBounds(area, { paddingTopLeft: [16, 16], paddingBottomRight: [16, bottom] });
     fit(40);
     fit(Math.max(40, map.attributionControl.getContainer().offsetHeight + 16));
-    if (opts.circle)
-      L.circle(opts.circle.centre, { color: E.INK2, weight: 1.5, fill: false, interactive: false, dashArray: "5,5",
-                                     radius: opts.circle.radius_km * 1000 }).addTo(map);
+    const line = { color: E.INK2, weight: 1.5, fill: false, interactive: false, dashArray: "5,5" };
+    if (opts.circle) L.circle(opts.circle.centre, { ...line, radius: opts.circle.radius_km * 1000 }).addTo(map);
+    if (opts.outline) L.geoJSON(opts.outline, { interactive: false, style: line }).addTo(map);
     E.onResize(() => map.invalidateSize());
     return map;
   }
@@ -313,39 +325,45 @@
   }
 
   // =====================================================================================================
-  // A place without estimates yet: every Mosquito Alert report so far (adult mosquitoes, bites and breeding sites,
-  // identified or not), from its country's file: all of a country's (Brazil), or a city's within its circle
-  // (Kingston, Rio de Janeiro, São Paulo); a country's page also lists its cities, with their circles on the map.
+  // A country without estimates of its own, or a city without any yet: every Mosquito Alert report so far (adult
+  // mosquitoes, bites and breeding sites, identified or not), from the country's file: all of the country's (Greece,
+  // Jamaica, Brazil), or those within the city's circle; a country's page also lists its places with estimates, with
+  // their circles or outlines on the map.
   // =====================================================================================================
   function reportsPage() {
     const home = E.place(p.feed);                       // the place whose file it is: the country
     const whole = !p.circle;
     const kids = (p.children || []).map(E.place).filter(Boolean);
-    // a place's own lede when it has one (Brazil, whose cities have first estimates: 21 December 2026)
+    // a place's own lede when it has one (the countries, which have places with estimates)
     main.innerHTML = head(p.lede || `Mosquito Alert reports from ${whole ? "" : "around "}${E.esc(p.name)} so far: adult ` +
         `mosquitoes, bites and breeding sites, including those not yet identified. Model estimates will come once there are enough reports.`) +
       `<div class="stats" id="stats"><div>Loading…</div></div>` +
       `<div id="map-reports" class="map${p.tall ? " map-tall" : ""}" role="region" aria-label="Map of the Mosquito Alert reports"></div>` +
       (p.area ? `<p class="sub">The area: ${E.esc(p.area)}.</p>` : "") + (whole ? "" : `<p id="context"></p>`) +
-      (kids.length ? `<h2>Cities</h2><ul class="city-list">` +
+      (kids.length ? `<h2>${kids.every((k) => k.circle) ? "Cities" : "Regions"}</h2><ul class="city-list">` +
         kids.map((k) => `<li><a href="${E.href(k)}">${E.esc(k.name)}</a> <span class="sub" data-count="${k.id}"></span></li>`).join("") +
         `</ul>` : "") +
       takingPart() + `<p class="note" id="source"></p>`;
-    Promise.all([E.loadFeed(p.feed), E.loadFeedInfo(p.feed)]).then(([all, info]) => {
+    Promise.all([E.loadFeed(p.feed), E.loadFeedInfo(p.feed), Promise.all(kids.map(loadOutline))]).then(([all, info, outlines]) => {
       const rows = whole ? all : all.filter((r) => E.inCircle(r, p.circle));
       feedStats($("stats"), rows);
-      const map = feedMap("map-reports", rows, whole ? { bounds: p.bounds } : { circle: p.circle });
-      for (const k of kids) {
-        const n = all.filter((r) => E.inCircle(r, k.circle)).length;
+      const map = feedMap("map-reports", rows, areaOf(p));
+      kids.forEach((k, i) => {
+        if (!k.circle && !outlines[i]) return;             // its outline could not be read: its link stands without a count
+        const n = all.filter((r) => (k.circle ? E.inCircle(r, k.circle) : inOutline(r, outlines[i]))).length;
         const el = document.querySelector(`[data-count="${k.id}"]`);
         if (el) el.textContent = n ? `${E.fmtInt(n)} report${n === 1 ? "" : "s"}` : "no reports yet";
-        L.circle(k.circle.centre, { radius: k.circle.radius_km * 1000, color: E.INK2, weight: 1.2, dashArray: "4,4", fillOpacity: 0.04 })
-          .bindTooltip(`${E.esc(k.name)}: ${E.esc(k.area)}`).on("click", () => { location.href = E.href(k); }).addTo(map);
-      }
+        // an outline's line is not dashed: along a coast with small islands, the dashes would hide its shape
+        const style = { color: E.INK2, weight: 1.2, fillOpacity: 0.04 };
+        (k.circle ? L.circle(k.circle.centre, { ...style, dashArray: "4,4", radius: k.circle.radius_km * 1000 })
+          : L.geoJSON(outlines[i], { style }))
+          .bindTooltip(E.esc(k.name) + (k.area ? ": " + E.esc(k.area) : "")).on("click", () => { location.href = E.href(k); }).addTo(map);
+      });
       if (!whole)
         $("context").innerHTML = `In all of <a href="${E.href(home)}">${E.esc(home.name)}</a>: ` +
           `${all.length ? E.fmtInt(all.length) : "no"} report${all.length === 1 ? "" : "s"} so far.`;
-      $("source").innerHTML = feedSource(home, info);
+      $("source").innerHTML = feedSource(home, info) +
+        kids.map((k, i) => (outlines[i] ? ` Outline of ${E.esc(k.name)}: ${k.outline}.` : "")).join("");
     }).catch((err) => { $("map-reports").hidden = true; E.fail($("stats"), err, "The reports could not be read just now"); });
   }
 })();
