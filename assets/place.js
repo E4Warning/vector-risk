@@ -125,7 +125,7 @@
         ? `As published by the portal: every day estimated with the model fitted on ${E.fmtDay(nc.latest.fitted)}.`
         : "As published by the portal.";
       const made = s.made ? E.fmtDay(s.made) : "";
-      if (y < cur) return `The nowcast did not yet run in ${y}: these estimates were made afterwards, on ${made}, with the models of that day.`;
+      if (y < years[0]) return `The nowcast did not yet run in ${y}: these estimates were made afterwards, on ${made}, with the models of that day.`;
       const asof = s.own.length ? E.fmtDay(lastDate(s.own)) : "";
       const issued = s.rows.length > s.own.length;
       return `Estimated again on ${made} with the models of that day, for every day up to ${asof}` +
