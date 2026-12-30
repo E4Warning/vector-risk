@@ -48,13 +48,6 @@
       maps: { text: "By municipality and at 1 km, for each year since 2018, on the portal:",
               pages: [{ page: "municipalities.html", label: "Municipalities" }, { page: "map100.html", label: "1 km map" }] },
       lede: "Daily estimates of the probability that the tiger mosquito (Aedes albopictus) is reported through Mosquito Alert across Spain, from a model of Mosquito Alert's reports and the weather of AEMET's stations. The portal also gives the estimates for each autonomous community, province and municipality, maps at 1 km, and the data." },
-    { id: "catalonia", name: "Catalonia", where: "Spain", status: "operational", kind: "nowcast", map: "europe",
-      lat: 41.8, lon: 1.5, tz: "Europe/Madrid", species: "tiger mosquito",
-      portal: LABS + "catalonia-nowcast/", data: LABS + "catalonia-nowcast-data/", measures: ["smart_trap_catch"],
-      desc: "A smart-trap model fitted to smart traps located in Barcelona municipality and Girona province, run with the weather of each of Catalonia's weather cells.",
-      maps: { text: "By municipality and at 200 m: the expected catch day by day, and the probability of a report from a model of the Mosquito Alert reports across Catalonia, on the portal:",
-              pages: [{ page: "municipalities.html", label: "Municipalities" }, { page: "map100.html", label: "200 m map" }] },
-      lede: "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) across Catalonia, from a smart-trap model fitted to smart traps located in Barcelona municipality and Girona province, run with the weather of each of Catalonia's weather cells and averaged over its built-up areas. The estimates follow Catalonia's weather; the season's course and level come from the traps, most of them in Barcelona." },
     { id: "girona", name: "Girona", where: "Catalonia, Spain", status: "operational", kind: "nowcast", map: "europe",
       lat: 41.9794, lon: 2.8214, tz: "Europe/Madrid", species: "tiger mosquito",
       portal: LABS + "girona-nowcast/", data: LABS + "girona-nowcast-data/", measures: ["smart_trap_catch"],
@@ -111,7 +104,7 @@
   // ---- the countries, in the menu's and the home page's order; in each, its places from the largest area to the
   // smallest (country, region, city). ----
   E.COUNTRIES = [
-    { id: "es", name: "Spain", places: ["spain", "catalonia", "girona", "barcelona"] },
+    { id: "es", name: "Spain", places: ["spain", "girona", "barcelona"] },
     { id: "gr", name: "Greece", places: ["greece", "attica"] },
     { id: "jm", name: "Jamaica", places: ["jamaica", "southeast-jamaica"] },
     { id: "br", name: "Brazil", places: ["brazil", "brasilia", "rio-de-janeiro", "sao-paulo"] },

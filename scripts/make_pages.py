@@ -22,7 +22,6 @@ PAGES = [
     ("greece", "Greece", "Mosquito Alert reports from Greece: adult mosquitoes, bites and breeding sites, with daily estimates of Aedes mosquitoes for Attica."),
     ("attica", "Attica", "Daily estimates of Aedes mosquitoes in Attica, Greece, from smart traps and the weather."),
     ("spain", "Spain", "Daily estimates of the probability that the tiger mosquito is reported through Mosquito Alert across Spain, from a model of Mosquito Alert's reports and AEMET's weather."),
-    ("catalonia", "Catalonia", "Daily estimates of the tiger mosquito across Catalonia, from a smart-trap model fitted to smart traps located in Barcelona municipality and Girona province and the weather of Catalonia's weather cells."),
     ("girona", "Girona", "Daily estimates of the tiger mosquito across the province of Girona, from a smart-trap model fitted to smart traps located in Barcelona municipality and Girona province and the weather of the province's weather cells."),
     ("jamaica", "Jamaica", f"Mosquito Alert reports from Jamaica: adult mosquitoes, bites and breeding sites, with daily estimates of Aedes mosquitoes for {SE_JAMAICA}."),
     ("southeast-jamaica", SE_JAMAICA, f"Daily estimates of Aedes mosquitoes in {SE_JAMAICA} (Kingston, St. Andrew, St. Catherine and St. Thomas) from one smart trap and the weather, not yet ready for operational use, and every Mosquito Alert report from there so far."),

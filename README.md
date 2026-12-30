@@ -12,7 +12,6 @@ country's Mosquito Alert reports, and lead to the pages of the places with estim
 | Country | Place | Status | Page | Where its estimates come from |
 |---|---|---|---|---|
 | Spain | Spain | Operational | `spain/` | the [Spain portal](https://labs.mosquitoalert.com/spain-nowcast/) (the whole country) |
-| | Catalonia | Operational | `catalonia/` | the [Catalonia portal](https://labs.mosquitoalert.com/catalonia-nowcast/) |
 | | Girona | Operational | `girona/` | the [Girona portal](https://labs.mosquitoalert.com/girona-nowcast/) |
 | | Barcelona | Operational | `barcelona/` | the [Barcelona portal](https://labs.mosquitoalert.com/barcelona-nowcast/) and its data files |
 | Greece | Greece | Gathering data | `greece/` | every [Mosquito Alert](https://www.mosquitoalert.com) report from Greece so far (no model estimates of the country yet) |
@@ -59,20 +58,19 @@ folder that holds data/>`. They hold from page to page while the browser's tab i
 ## The home page's maps
 
 The two maps, Europe and the Americas, draw each place as the area it covers, at its real size (equal-area
-projections): Spain, the whole country (the area of the Spain portal); Catalonia; the province of Girona; the
+projections): Spain, the whole country (the area of the Spain portal); the province of Girona; the
 municipality of Barcelona; Greece; Attica; the island of Jamaica; South East Jamaica; Brazil; and, for the cities
 defined by a circle, the circle (`circle` in `E.PLACES`: Brasília, Rio de Janeiro and São Paulo, 40 km). The shade deepens
 from the country to the city. The areas too small to find at a map's scale are drawn again, larger, in panels joined to
-where they are (Catalonia with Girona and Barcelona; Jamaica; Rio de Janeiro and São Paulo). Each area and its name
+where they are (Girona and Barcelona; Jamaica; Rio de Janeiro and São Paulo). Each area and its name
 link to the place's page. `assets/home.js` draws the maps with d3, from the boundaries in `assets/geo/` (TopoJSON,
-about 180 KB for both maps), which `scripts/make_geo.sh` simplifies for these scales with
+about 160 KB for both maps), which `scripts/make_geo.sh` simplifies for these scales with
 [mapshaper](https://github.com/mbloch/mapshaper) 0.6.121 from:
 
 - Spain: [geoBoundaries](https://www.geoboundaries.org)' outline of Spain (ADM0, from the Instituto Geográfico
   Nacional; CC BY 4.0).
-- Catalonia, the province of Girona and Barcelona: the municipalities of the Institut Cartogràfic i Geològic de
-  Catalunya ([ICGC](https://www.icgc.cat); CC BY 4.0), as the Catalonia portal publishes them
-  (`data/geo/municipalities.geojson` in its data), merged.
+- The province of Girona and Barcelona: the municipalities of the Institut Cartogràfic i Geològic de
+  Catalunya ([ICGC](https://www.icgc.cat); CC BY 4.0), merged.
 - Attica: the Attica portal's outline (`data/geo/area.geojson` in its data): geoBoundaries' Attica (ADM1 of Greece,
   from EuroGeographics; CC BY 4.0), without Kythira and Antikythera.
 - Brazil: geoBoundaries' outline of Brazil (ADM0, from the Instituto Brasileiro de Geografia e Estatística; CC BY 3.0

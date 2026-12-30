@@ -10,15 +10,14 @@
   // ---- the two maps ----
   // Every place is drawn as the area it covers, at its real size (equal-area projections), from the boundaries in
   // assets/geo (credited under the maps; README.md says where they come from and how they were made). The shade deepens
-  // with the level, from the country to the city, so that the nesting shows: Spain, Catalonia within it, the province of
-  // Girona within Catalonia, and Barcelona. Areas too small to find at a map's scale are drawn again, larger, in a panel
+  // with the level, from the country to the city, so that the nesting shows: Spain, and the province of
+  // Girona and Barcelona within it. Areas too small to find at a map's scale are drawn again, larger, in a panel
   // joined to where they are. Every area and its name link to the place's page; the names are the keyboard's links, one
   // for each place, in the order of the menu.
   const AREAS = {
     // level: 0 country, 1 region, 2 province, 3 city; what: the area, for screen readers and the tooltips (without it,
     // the place's `area`, of a city defined by a circle, or its `where`)
     spain: { level: 0, what: "the whole country" },
-    catalonia: { level: 1, what: "the autonomous community" },
     girona: { level: 2, what: "the province of Girona" },
     barcelona: { level: 3, what: "the municipality" },
     greece: { level: 0, what: "the whole country" },
@@ -45,24 +44,23 @@
       id: "europe", file: "assets/geo/europe.json", el: "map-europe",
       projection: () => d3.geoConicEqualArea().parallels([32, 42]).rotate([-3, 0]),
       fit: [[-18.2, 27.6], [-9.3, 43.8], [3.35, 42.9], [24.1, 34.8], [26.6, 41.75], [28.25, 36.3]],   // the Canaries to Rhodes
-      draw: ["spain", "greece", "attica", "catalonia", "girona", "barcelona"],
+      draw: ["spain", "greece", "attica", "girona", "barcelona"],
       insets: [{
-        id: "cat", centre: [1.75, 41.7], fit: [[0.16, 40.52], [3.33, 42.86]], land: "land_cat", scale: "right",
-        draw: [["spain", "spain_cat"], "catalonia", "girona", "barcelona"],
+        id: "ne", centre: [2.5, 41.86], fit: [[1.62, 41.02], [3.4, 42.7]], land: "land_ne", scale: "right",
+        draw: [["spain", "spain_ne"], "girona", "barcelona"],
       }],
-      wide: { aspect: 1.6, fit: [0.02, 0.035, 0.98, 0.8], insets: { cat: [0.335, 0.5, 0.33, 0.47] } },
-      narrow: { aspect: 0.9, fit: [0.02, 0.02, 0.98, 0.46], insets: { cat: [0.21, 0.455, 0.77, 0.525] } },
+      wide: { aspect: 1.6, fit: [0.02, 0.035, 0.98, 0.8], insets: { ne: [0.335, 0.5, 0.33, 0.47] } },
+      narrow: { aspect: 0.9, fit: [0.02, 0.02, 0.98, 0.46], insets: { ne: [0.21, 0.455, 0.77, 0.525] } },
       labels: [
         { name: "spain", ll: [-3.9, 39.9] },
-        { name: "catalonia", inset: "cat", ll: [1.15, 41.78] },
-        { name: "girona", inset: "cat", ll: [2.6, 42.1] },
-        { name: "barcelona", inset: "cat", ll: [2.2, 41.36], dx: 8, dy: 8, anchor: "start" },
+        { name: "girona", inset: "ne", ll: [2.6, 42.1] },
+        { name: "barcelona", inset: "ne", ll: [2.2, 41.36], dx: 8, dy: 3, anchor: "start" },
         { name: "greece", ll: [21.9, 39.6] },
         { name: "attica", ll: [23.75, 37.25], dy: 9, narrow: { ll: [23.4, 37.6], dx: -4, dy: 10, anchor: "end" } },
         { text: "Canary Islands", ll: [-18.1, 29.75], anchor: "start", cls: "ctx" },
         { text: "Mediterranean Sea", ll: [17.3, 34.9], cls: "sea" },
         { text: "Atlantic Ocean", ll: [-14.5, 37.0], cls: "sea" },
-        { text: "France", inset: "cat", ll: [2.55, 42.76], cls: "country" },
+        { text: "France", inset: "ne", ll: [2.75, 42.6], cls: "country" },
       ],
     },
     {

@@ -219,8 +219,8 @@
     }).catch((err) => { $("map-20m").hidden = true; E.fail($("m20-sub"), err, "The map could not be read just now"); });
   }
 
-  // ---- a region's maps of its estimates: its portal's pages where it has them (Girona and Catalonia, from 19 December
-  // 2026: their municipalities and fine maps), else (Attica, South East Jamaica and Brazil's cities, whose portals map the
+  // ---- a region's maps of its estimates: its portal's pages where it has them (Spain and Girona: municipalities and
+  // fine maps), else (Attica, South East Jamaica and Brazil's cities, whose portals map the
   // estimates by weather cell) a place for finer maps, once there are enough Mosquito Alert reports ----
   function slotSection() {
     const top = `<section class="section" aria-labelledby="maps-title"><h2 id="maps-title">Maps of the estimates</h2>`;
